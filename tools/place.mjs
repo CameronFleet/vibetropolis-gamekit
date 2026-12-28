@@ -1,0 +1,13 @@
+// Where a game stands in the practice street, from its register (site/games/list.json).   bun tools/place.mjs <id>   prints its plot, its door and a spot to start from. In tests:
+//   place(id)      the game's entry; its plot is { avenue, no, at: [x, z], yaw, height, limit }. Without an id: the first game
+//   door(id)       { x, z, yaw }: the middle of the door's threshold; yaw = the way the door looks. The hall begins 1 m behind it (TOWER.md, "What is fixed")
+//   start(id, m)   "x,z,yaw" for the page's ?at=, m metres before the threshold, looking at the door
+import { addressOf } from '../tower/words.js';
+import fs from 'node:fs'; import { doorOf } from '../tower/plots.js';
+export function place(id) { const f = process.cwd() + '/site/games/list.json', L = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).filter(g => g.kind === 'game') : [], g = id ? L.find(g => g.id === id) : L.find(g => g.here); if (!g?.here) throw Error(`${id || 'a game'} is not in the street yet: bun tools/game.mjs <id> <folder>, then bash build.sh`); if (!g.plot) throw Error(g.lot ? `${g.id} is a 2D game, so it has a small front and no plot. Here it stands at ${g.lot.at.map(v => +v.toFixed(1)).join(", ")}. To walk up to it: bun tools/flat.mjs ${g.id}` : `${g.id} has no plot`); return g; }
+export function door(id) { const p = place(id).plot, [x, z] = doorOf(p); return { x, z, yaw: p.yaw }; }
+export function start(id, m = 24) { const d = door(id), n = v => +v.toFixed(3); return [n(d.x + m * Math.sin(d.yaw)), n(d.z + m * Math.cos(d.yaw)), n(d.yaw + Math.PI)].join(); }
+// Runs in the page: how many metres somebody is past the line, below 0 before it. In the street, and in the hall as long as the game isn't ready, there is no line yet: -1000
+//   page.waitForFunction(past, 12)   true from 12 m past the line on
+export const past = m => { const T = window.__tv, G = T.game, c = G.cur, h = T.hall || T.verse?.hall; let d = -1000; if (c?.V && G.mode === 'play') d = G.there(c)?.d ?? -1000; else if (c?.ready && h?.in && h.end !== null) d = G.here(c).d; return m === undefined ? d : d >= m; };
+if (import.meta.main) { try { const g = place(process.argv[2]), p = g.plot, d = door(g.id); console.log(`${g.name}: ${addressOf(p)}, plot ${p.key}, middle at ${p.at.join(', ')}. This plot allows towers up to ${p.limit} m ("${p.height}").\nThe threshold of its door is at ${d.x}, ${d.z}. For a test 24 m before it: ?at=${start(g.id)}\nThe city gives a game its plot when it is handed in. To practise on that one: PLOT="10 Main Thread St" bash build.sh`); } catch (e) { console.error(e.message); process.exit(1); } }

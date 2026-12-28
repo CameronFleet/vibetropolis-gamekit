@@ -1,0 +1,3 @@
+const CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' blob: data:; media-src 'self' blob: data:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+const s=Bun.serve({port:0,hostname:'127.0.0.1',async fetch(r){let p=new URL(r.url).pathname;if(p.endsWith('/'))p+='index.html';const f=Bun.file(process.cwd()+'/site'+p);if(!await f.exists())return new Response('no',{status:404});return new Response(f,{headers:{'content-security-policy':CSP,'cache-control':'no-store'}})}});
+export const url=`http://127.0.0.1:${s.port}/`;export const stop=()=>s.stop(true);

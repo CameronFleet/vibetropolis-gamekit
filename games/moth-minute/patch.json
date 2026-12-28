@@ -1,0 +1,4 @@
+{ "format": 1,
+  "changes": [
+    { "file": "index.html", "find": "src=\"game.js\"", "put": "src=\"{{base}}game.js\"", "why": "the page is put into a frame of the street's page, so its addresses start there" }
+  ] }

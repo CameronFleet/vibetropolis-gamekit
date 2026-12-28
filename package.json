@@ -1,0 +1,33 @@
+{
+  "name": "@threejsverse/gamekit",
+  "version": "0.1.0",
+  "description": "Build a walkable tower or arcade cabinet for your browser game in Vibetropolis.",
+  "private": true,
+  "license": "SEE LICENSE IN LICENCE.md",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./api.d.ts"
+    },
+    "./frame.js": "./frame.js",
+    "./wear.js": {
+      "types": "./wear.d.ts",
+      "default": "./wear.js"
+    },
+    "./tools/*.mjs": "./tools/*.mjs"
+  },
+  "types": "./api.d.ts",
+  "scripts": {
+    "test": "bun test",
+    "build": "bash build.sh",
+    "preview": "bun tools/preview.mjs coinfield example/coinfield"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.0",
+    "three": "^0.187.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CameronFleet/vibetropolis-gamekit.git"
+  }
+}

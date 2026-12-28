@@ -1,0 +1,33 @@
+name: Kit health
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    name: Test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun test --timeout 30000
+      - name: Build and verify examples
+        run: |
+          bun tools/game.mjs coinfield example/coinfield
+          bash build.sh
+          bun tools/game.mjs moth-minute example/moth-minute
+          bash build.sh
+          test -s site/games/coinfield/index.html
+          test -s site/games/moth-minute/index.html

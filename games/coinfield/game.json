@@ -1,0 +1,18 @@
+{ "id": "coinfield", "name": "Coin Field", "maker": "Example", "canvas": "#view",
+  "skill": "adventure",
+  "resumePosition": true,
+  "keepsakes": [
+    {"id": "cap", "name": "Field cap", "slot": "hat", "colour": "#ffd24f", "price": 25,
+     "art": [
+       {"shape":"loft","mat":"cloth","colour":"#ffd24f","rings":[[0,15,15],[7,15,15],[12,13,13],[15,8,8],[16,0,0]],"seg":32,"smooth":3},
+       {"shape":"loft","mat":"leather","colour":"#774529","rings":[[1,15.4,15.4],[5,15.4,15.4]],"seg":32},
+       {"shape":"ball","mat":"cloth","colour":"#ffb435","at":[0,1,12],"size":[14,1,9],"seg":24},
+       {"shape":"ball","mat":"metal","colour":"#fff4a0","at":[0,6,15],"size":[3,3,1]}
+     ]}
+  ],
+  "kit": 1, "view": "3d", "kind": "open-world", "seconds": 1, "memory": 60, "licence": "MIT",
+  "mouths": [{ "id": "street", "side": "south", "x": 0, "z": 0, "yaw": 0, "width": 14, "gate": { "width": 11, "spring": 2, "height": 7.5, "depth": 3 } }], "air": "#87b7e8",
+  "controls": [{ "does": "Walk", "keys": ["↑"], "touch": "Stick up" }, { "does": "Turn", "keys": ["←", "→"], "touch": "Stick left, right" }],
+  "tower": { "shape": "slab", "height": "middle", "size": [32, 13], "material": "tile", "trim": "metal", "colours": ["#1f6f78", "#e0a83a", "#f3e2b0"], "light": "#ffd24f",
+    "windows": { "shape": "square", "bay": 2.2, "size": 0.5, "lit": 0.35, "colour": "#ffe2a0" }, "crown": "ring", "sign": { "made": "painted", "letters": "block", "colour": "#fff1cf", "ground": "#14505a", "outline": "lamps", "at": "street" }, "entrance": { "frame": "canopy" },
+    "ornaments": [{ "kind": "coins", "wide": 5, "rows": 6, "size": 2.1 }, { "kind": "lanterns", "gap": 6 }, { "kind": "fins", "on": "foot", "gap": 4 }] } }

@@ -1,0 +1,49 @@
+# Show the maker before submitting
+
+An instruction to add a game starts the integration. **Stop before saveGame.** Whether the agent came from MCP, the website or GitHub, show the maker the local preview and explain every choice. Only the maker can approve it. Never simulate approval, edit a receipt or treat an earlier conversation as approval of new files.
+
+## Record the decisions
+
+Create `decisions/<id>.json` in the kit, outside the seam and the release. This is a local companion to the actual manifest, patches, adapter and scan. The page can render without it while you work. Before hand-in, add the reasons for your choices, assumptions, outstanding issues and credits. For a flat game use `Cabinet` in place of `Tower`. Additional headings appear under **Integration & files**.
+
+```json
+{
+  "choices": {
+    "Game": "Exploration earns Adventure. The best score persists between visits.",
+    "Tower": "The ring on the roof echoes the coins players collect.",
+    "Seam": "The south field has level ground and a clear return path.",
+    "Keepsakes": "The 25 VTBIT cap picks up the colour of the coins.",
+    "Data and controls": "The adapter shares coin count and play time. Keys and touch both work.",
+    "Content": "No ads, purchases, chat or outside servers."
+  },
+  "issues": ["The phone walk still needs testing."],
+  "licences": [{"what":"Game code and art","licence":"MIT","by":"Example"}]
+}
+```
+
+Use the actual credits for every component. Explain every source edit in `patch.json` using `why`. Include any changes to saves, audio, identity, stats, network access, skill, pricing or supply. Report the tests you ran, their results and limitations. Keep credentials out of these files.
+
+## Run locally
+
+```sh
+bun tools/preview.mjs coinfield example/coinfield
+```
+
+Replace both arguments with the game ID and its original release folder. Bun builds a fresh copy in memory. The command needs no account, installed browser automation, city checkout or network. Keep it running and give the maker the printed loopback link on their computer. A remote agent should run the command on the maker's machine through its local tools. Stop with Ctrl+C. Restart after edits.
+
+- **Tower or Cabinet** shows the proposed design on one practice block. Drag to turn, zoom or switch to street level. The address is provisional.
+- **Seam** walks to the threshold. Select **Game** to continue from there or click inside and walk with W. A cabinet offers Play or E. **Street** returns from the game.
+- **Keepsakes** fits the actual listings on the practice character. Toggle pieces, clear the outfit, try the set and turn to see the back. One piece fits each slot. No currency changes hands.
+- **Review decisions** includes the design settings, complete manifest, file inventory, code changes, licences, scan and open issues. A blocked scan prevents play and approval. A finding for a person still needs review.
+
+The practice block cannot measure full-city performance. Keep the normal tests. Only preview trusted releases. The browser runs the game locally and the scan cannot establish safety or ownership.
+
+## When the maker is satisfied
+
+Ask them to use **Review for submission** and confirm the version themselves. If they want changes, make them and show a new preview. No button sends files. To prepare the request after approval, run the same command with `--request`.
+
+```sh
+bun tools/preview.mjs coinfield example/coinfield --request
+```
+
+This prints the JSON for `saveGame` only when the release, seam, licences, choices and scan match the local approval in `out/preview/<id>.json`. Keep `build.handed` in the request so the service checks the files too. Use only with authorised maker access and folders accepted by the service. Moving the hand-in to different paths requires a fresh preview. Never send the companion file or receipt. A maker's approval still leaves the service's own human review to do.

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>GameKit · Maker preview</title>
+  <link rel="stylesheet" href="preview.css">
+  <script type="module" src="preview.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 34 28" width="34" height="28" fill="currentColor" aria-hidden="true"><path d="M0 2h8l9 16L26 2h8L20 27h-6zM12 2h10l-5 9z"/></svg> Vibetropolis <span>GameKit</span></div>
+    <small class="local">Local preview</small>
+  </header>
+  <main>
+    <div class="title"><h1>Preparing preview…</h1><span id="by"></span></div>
+    <div class="layout">
+      <section>
+        <nav aria-label="Live views"></nav>
+        <div id="stage">
+          <iframe title="Practice block" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen"></iframe>
+          <p id="loading" role="status">Building the block…</p>
+          <div class="float">
+            <button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+            <button id="full" aria-label="Full screen">⛶</button>
+          </div>
+        </div>
+        <div class="tools"><span id="hint" aria-live="polite"></span><button id="action"></button></div>
+        <div id="rack"></div>
+      </section>
+      <aside>
+        <h2>Review decisions</h2>
+        <div id="decisions"></div>
+        <footer><div id="status" role="status"></div><button id="review">Review for submission →</button></footer>
+      </aside>
+    </div>
+  </main>
+  <dialog>
+    <h2>Approve this version?</h2>
+    <p id="scope"></p><div id="summary"></div><div id="risks"></div>
+    <p>This records your approval on this computer. Your agent can then send these files and credits for review using saveGame. Nothing is uploaded here.</p>
+    <div class="tools"><button id="cancel">Go back</button><button id="approve">Approve for submission</button></div>
+  </dialog>
+</body>
+</html>

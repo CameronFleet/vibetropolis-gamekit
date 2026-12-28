@@ -1,0 +1,13 @@
+// Brings what the page needs of every game up to date: frame.js, the adapters, and what each asks for at its start. Part of build.sh. Run by itself it also writes the practice street's register.
+import { addressOf } from '../tower/words.js';
+import './say.mjs'; import fs from 'node:fs'; import { fileURLToPath } from 'node:url'; import { told } from './reads.mjs'; import { check } from './check.mjs'; import { lacks } from './lacks.mjs';
+export async function bring(R = process.cwd() + '/') {
+  // first the same rules as at the import, so that a change to game.json, adapter.js or hall.js needs no new one. All of them before the first file is touched
+  const wrong = []; for (const id of fs.readdirSync(R + 'games')) if (fs.existsSync(`${R}games/${id}/game.json`) && fs.existsSync(`${R}site/games/${id}/index.html`)) try { for (const t of (await check(R, id)).say) console.warn(`${id}: ${t}`); } catch (e) { wrong.push(e.message); } if (wrong.length) throw Error(wrong.join('\nSTOP: '));
+  fs.mkdirSync(R + 'site/games', { recursive: true }); fs.copyFileSync(fileURLToPath(new URL('../frame.js', import.meta.url)), R + 'site/games/frame.js');
+  fs.copyFileSync(fileURLToPath(new URL('../practice/avatar.js', import.meta.url)), R + 'site/games/avatar.js');
+  for (const id of fs.readdirSync(R + 'games')) { const f = `${R}games/${id}/game.json`, to = `${R}site/games/${id}/`; if (!fs.existsSync(f)) continue; if (!fs.existsSync(to + 'index.html')) { console.log(`games/${id} is not here yet: game.mjs ${id} takes it in`); continue; }
+    if (!fs.existsSync(`${R}games/${id}/adapter.js`)) { console.warn(`CAREFUL: games/${id} has no adapter.js. It keeps the one from its last import.`); continue; } fs.copyFileSync(`${R}games/${id}/adapter.js`, to + 'adapter.js'); for (const t of told(`${R}games/${id}/adapter.js`, `games/${id}/adapter.js`)) console.warn('CAREFUL: ' + t); if (fs.existsSync(`${R}games/${id}/hall.js`)) fs.copyFileSync(`${R}games/${id}/hall.js`, to + 'hall.js'); /* its part of the hall behind its tower's door */ for (const t of lacks(to, id, JSON.parse(fs.readFileSync(f, 'utf8')).view === '2d')) console.warn('CAREFUL: ' + t); const st = `${R}games/${id}/start.json`; if (!fs.existsSync(st)) continue;
+    /* what it asks for at its start (start.mjs), as far as this build still has it */ const { build, folder = build } = JSON.parse(fs.readFileSync(to + 'taken.json')), S = JSON.parse(fs.readFileSync(st)); fs.writeFileSync(to + 'start.json', JSON.stringify({ files: S.files.map(p => p.replace('b/*/', `b/${folder}/`)).filter(p => fs.existsSync(to + p)) })); }
+}
+if (import.meta.main) { await bring(); for (const g of (await import('./register.mjs')).register()) if (process.env.PLOT && g.plot) console.log(`${g.id}: ${addressOf(g.plot)}`); }
