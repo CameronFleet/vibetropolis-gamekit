@@ -8,7 +8,7 @@
 
 Give a browser game an address in **Vibetropolis**. Put a 2D game in an arcade cabinet or build a tower that players can walk through into a 3D world. Try both on a local practice street.
 
-**[Creator guide](GAMES.md) · [API types](api.d.ts) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [AvatarKit ↗](https://github.com/CameronFleet/vibetropolis-avatarkit)**
+**[Add a game ↗](https://vibetropolis.com/#add-game) · [Creator guide](GAMES.md) · [API types](api.d.ts) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [AvatarKit ↗](https://github.com/CameronFleet/vibetropolis-avatarkit)**
 
 ## Walk into Coin Field
 
