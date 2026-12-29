@@ -2,6 +2,8 @@
 
 Behind your tower's door lies a hall: neon city at the door, your game's place 60 m further in. The player walks through it while your game loads. It is as long as your loading takes, and at its end the picture turns into your running game.
 
+Design a gradual transition. Keep the city pavement and light near the street, pair them with game props and materials halfway along, then match the first playable view near the gate. Check the same progression in reverse. See `guide/seam-prompt.md`.
+
 **You get a whole hall for nothing:** arcades, stalls, trees, 16 sorts of passers-by, a gate, stones that count 5 to 1, and a last stretch that builds itself, all in your `colour`. Make it yours in this order, and stop wherever it is good enough:
 
 1. **Colours** (do this): `hall` in `game.json`, ten minutes.
