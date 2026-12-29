@@ -501,7 +501,7 @@ export interface Game {
 }
 
 /** [works] newer: another save was selected. Load again before writing. */
-export interface SaveError extends Error { code: 'too-big' | 'offline' | 'newer' | 'format' }
+export interface SaveError extends Error { code: 'too-big' | 'offline' | 'newer' | 'format' | 'quota' | 'storage' }
 
 /** [next] What verse.gate() is told. */
 export interface Reach {
@@ -606,6 +606,7 @@ export interface Verse {
   /** [works] [host] Who runs the game's clock. */ run(mode: 'held' | 'free'): void;
   // Speech has no member here: speechSynthesis works as usual, but only with voices installed on the device; SpeechRecognition isn't there.
   /** [works] [host] Sound off and on. silent: which of the two. sound: started again at a touch. */ quiet(on: boolean): void; silent: boolean; sound(): void;
+  /** [works] [host] Web Audio share across the entrance, from 0 to 1. */ mixSound(share: number): void;
   /** [works] [host] Timers rest while nobody is near. asleep: they do. */ sleep(on: boolean): void; asleep: boolean;
   /** [works] [host] Selector of the main canvas, from game.json. */ canvas: string;
   /** [works] [host] Leaves the picture clear where the street shows through; shut() ends that, prepare() builds its shader ahead. */ clear(camera: LensCamera, triangles: number[], half: number, floor?: { way: number[]; from: number; reach: number; y: number; hero: number[] | null }): boolean; shut(): void; prepare(): void;

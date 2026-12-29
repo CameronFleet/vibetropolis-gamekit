@@ -145,7 +145,47 @@ void main(){if(all>.5){o=vec4(1.);return;}if(q.w>500.){o=vec4(0.,0.,0.,soft());r
   for (const k of ['pointerdown', 'pointerup', 'touchend', 'keydown']) window.addEventListener(k, V.sound, { capture: true, passive: true });
   // the same for <audio>: what the game starts while it should be silent begins as soon as it may be heard. (A film's picture plays on; only its sound is off.)
   const tapes = new Set(), play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (tapes.size > 24) for (const m of tapes) if (m.paused && !m.verseWas) tapes.delete(m); tapes.add(this); if (!V.silent) return play.call(this); if (this.tagName === 'AUDIO') { this.verseWas = 1; return Promise.resolve(); } if (!this.muted) this.verseMute = this.muted = true; return play.call(this); };
-  const sounds = new Set(); for (const k of ['AudioContext', 'webkitAudioContext']) { const C = window[k]; if (C) window[k] = class extends C { constructor(...a) { super(...a); sounds.add(this); if (V.mode !== 'free') this.verse('suspend'); } verse(what) { if (this.state !== 'closed') super[what]()?.catch?.(() => { }); }
+  // A seam gain follows the walker independently of the game's volume and mute.
+  // Keep the native destination and the return value of chained connections.
+  const sounds = new Set(), buses = new WeakMap();
+  let share = 1;
+  if (window.AudioNode) {
+    const node = AudioNode.prototype, { connect, disconnect } = node;
+    node.connect = function (target, ...args) {
+      const bus = buses.get(target);
+      if (!bus || this.context !== bus.context) return connect.call(this, target, ...args);
+      connect.call(this, bus, ...args);
+      return target;
+    };
+    node.disconnect = function (...args) {
+      const bus = buses.get(args[0]);
+      if (bus && this.context === bus.context) args[0] = bus;
+      return disconnect.apply(this, args);
+    };
+  }
+  V.mixSound = value => {
+    if (!Number.isFinite(value)) return;
+    const next = Math.max(0, Math.min(1, value));
+    if (next === share) return;
+    share = next;
+    for (const c of sounds) {
+      if (c.state === 'closed') { sounds.delete(c); continue; }
+      buses.get(c.destination)?.gain.setTargetAtTime(share, c.currentTime, .09);
+    }
+  };
+  for (const k of ['AudioContext', 'webkitAudioContext']) { const C = window[k]; if (C) window[k] = class extends C {
+    constructor(...a) {
+      super(...a);
+      sounds.add(this);
+      if (window.AudioNode) {
+        const bus = this.createGain();
+        bus.gain.value = share;
+        bus.connect(this.destination);
+        buses.set(this.destination, bus);
+      }
+      if (V.mode !== 'free') this.verse('suspend');
+    }
+    verse(what) { if (this.state !== 'closed') super[what]()?.catch?.(() => { }); }
     suspend() { this.verseOff = true; return super.suspend(); } resume() { this.verseOff = false; return V.silent ? Promise.resolve() : super.resume(); } }; }
   // Speech stays on the player's own device: many browsers also offer voices that send the words to a company's computers. So only installed voices speak: the one the game wants, or one of the same language, or nobody,
   // and then the utterance still starts and ends, so that no game waits for it. Voices may come late: what is said before that waits its turn, 2 s at most. Listening (speech recognition) sends the player's voice away: there is none.
