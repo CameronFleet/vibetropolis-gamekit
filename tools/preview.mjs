@@ -1,3 +1,4 @@
+import { listingFor } from './listed.mjs';
 // Local maker review. The street never shares the approval page's origin.
 if (import.meta.main) await import('./say.mjs');
 import fs from 'node:fs';
@@ -30,9 +31,10 @@ export function inspect(id, folder, root = process.cwd()) {
       || Object.keys(notes).some(k => !['choices','licences','issues'].includes(k)))
     throw Error('Check decisions/' + id + '.json against guide/preview.md');
   const request = { id, build: { files: build, handed: scan.handed }, seam: { files: dir }, licences };
-  const revision = sha(JSON.stringify([request, choices, issues, scan.verdict, scan.findings]));
+  const presentation=listingFor(dir,seam.game);
+  const revision = sha(JSON.stringify([request, choices, issues, scan.verdict, scan.findings,presentation]));
   const receipt = path.resolve(root, 'out', 'preview', id + '.json');
-  return { request, revision, receipt, seam, scan, choices, issues };
+  return { presentation, request, revision, receipt, seam, scan, choices, issues };
 }
 
 function allowed(d) {
@@ -58,7 +60,7 @@ export async function preview(id, folder, root = process.cwd()) {
       const made = await make(request.build.files, seam, { id, tmp, warn: t => warnings.push(t) });
       for (const [name, data] of made.files)
         assets.set('/games/' + id + '/' + name, new Blob([bytes(data)], { type: Bun.file(name).type }));
-      const entry = { ...game, ...place, kind: 'game', state: 'open', here: true, practice: true,
+      const entry = { ...game, ...d.presentation, ...place, kind: 'game', state: 'open', here: true, practice: true,
         colour: game.colour || '#7dff9b', start: !!seam.start, build: made.build, stamp: scan.handed.slice(0,10) };
       assets.set('/games/list.json', new Blob([JSON.stringify([entry])], { type: 'application/json' }));
     } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
@@ -69,7 +71,7 @@ export async function preview(id, folder, root = process.cwd()) {
   const start = out => [plot.at[0] + out*Math.sin(plot.yaw), plot.at[1] + out*Math.cos(plot.yaw), plot.yaw + Math.PI];
   const at = start(flat ? 13 : 36);
   const design = flat ? frontOf(game) : towerOf(game);
-  const data = { at, fitting: start(36), design, game, choices, issues, warnings, licences: request.licences, scan, sources,
+  const data = { presentation:d.presentation, at, fitting: start(36), design, game, choices, issues, warnings, licences: request.licences, scan, sources,
     patch: seam.patch, seam: seam.seam, start: seam.start, address: addressOf(plot), built: place.built, revision };
   const local = { hostname: '127.0.0.1', port: 0 };
   const deny = () => new Response('Unavailable', { status: 403 });
@@ -103,6 +105,7 @@ export async function preview(id, folder, root = process.cwd()) {
     if (r.method !== 'GET') return deny();
     const policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src " + street.url.origin + "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
     if (p === '/review') return serve(new Blob([JSON.stringify({ ...data, street: street.url.origin })], { type:'application/json' }), policy);
+    if (p === '/board.mjs'||p === '/listing.mjs') return serve(Bun.file(path.join(kit,'tools',p),{type:'text/javascript'}),policy);
     if (p === '/display.woff2') return serve(assets.get(p), policy);
     if (!['/','/preview.js','/preview.css'].includes(p)) return deny();
     return serve(Bun.file(path.join(kit, 'preview', p === '/' ? 'index.html' : p)), policy);

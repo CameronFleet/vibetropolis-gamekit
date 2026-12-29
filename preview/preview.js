@@ -1,3 +1,4 @@
+import {boardFace} from '/board.mjs';
 const $ = s => document.querySelector(s);
 const d = await (await fetch('/review')).json();
 const { game:g, scan, patch, choices, issues, licences, street } = d;
@@ -29,6 +30,17 @@ $('h1').textContent = g.name;
 $('#by').textContent = 'by ' + g.maker;
 
 const general = group('Game & controls');
+const face=boardFace({...g,...d.presentation});
+face.style.cssText='display:block;width:100%;height:auto;margin:12px 0';
+face.setAttribute('aria-label',g.name+' entrance board');
+general.append(face);
+const style=d.presentation.board;
+line(general,'Entrance board',[style.style,style.material,style.trim,style.ornament].join(' · '));
+if(!flat)add(general,'p','The city adds your controls and a tappable game info panel to this sign.');
+if(d.presentation.discovery){
+  line(general,'Public listing',d.presentation.discovery.summary);
+  source(general,'Public fields',d.presentation);
+}else add(general,'p','Automatic design. To customise it, save proof/listing.json from the listing editor before preview.');
 line(general, g.view.toUpperCase() + ' · ' + (g.kind || g.id), ' /  ' + g.skill + ' skill');
 line(general,'Players', typeof g.players === 'object' ? JSON.stringify(g.players) : g.players || (flat ? 'Default (8)' : 'Solo (default)'));
 if (choices.Game) add(general,'p',choices.Game);

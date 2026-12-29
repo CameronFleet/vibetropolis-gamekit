@@ -26,6 +26,9 @@ Match capacity is 2–100 in 3D and 2–8 in 2D. Preserve existing share or turn
 
 ## Design the board
 
+Every build gets a board. Without a listing, GameKit uses a stable design based on the game ID. Inspect the board under **Game & controls** in the local maker preview. The hosted street adds the frame, keyboard or touch instructions and a clickable sign that opens your game details. No custom JavaScript or click handler is needed. A 2D game gets a cabinet plaque instead.
+
+
 1. Load the manifest in the listing editor. Choose one genre, up to three supporting tags and a typical session length. Describe tested controls, saves and accessibility.
 2. Preview the board. Confirm credits and component licences. Publish a repository link only with permission. Include the actual notices with the game.
 3. Save `games/ID/proof/listing.json` before [preview](preview.md). The hosted service validates the listing and displays it after approval. The city assigns the tower plot or arcade bay.
