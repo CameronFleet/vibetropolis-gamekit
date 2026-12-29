@@ -1,3 +1,4 @@
+import { listingFor } from './listed.mjs';
 // The register of the practice street: site/games/list.json, from every games/<id>/game.json. Each game gets a plot by the city's own rule (tower/plots.js), in the order of their names. In the real city it gets one when it is handed in, and keeps it for good.
 // PLOT="10 Main Thread St" bash build.sh   puts your game on that plot, until the next build without it. With more than one game besides the example: PLOT="<id>: 10 Main Thread St"
 import { addressOf, means } from '../tower/words.js';
@@ -25,7 +26,8 @@ export function register(wish = process.env.PLOT) {
     let g, torn = 'is not JSON'; try { g = json(fs.readFileSync(`${R}games/${id}/game.json`, 'utf8'), ''); } catch (e) { torn = e.message.trim(); } const why = !g || typeof g !== 'object' ? torn : g.id !== id ? `says "id": "${g.id}", but its folder is "${id}"` : ''; if (why) { console.warn(`CAREFUL: games/${id}/game.json ${why}. This game is left out until that is right.`); return []; } const to = `${R}site/games/${id}/`, taken = fs.existsSync(to + 'taken.json') ? JSON.parse(fs.readFileSync(to + 'taken.json', 'utf8')) : {}, here = fs.existsSync(to + 'index.html');
     const flat = g.view === '2d', plot = here && !flat ? givePlot(given, id) : null; if (plot) given[id] = plot; else if (here && !flat) console.warn(`CAREFUL: every plot of the practice street is taken, so ${id} is left out. Take another game out of games/`);
     const { from, to: _, wide, load, road, further, line, ...own } = g; // the city's to give
-    return { ...own, ...(plot && { plot, ...wayIn(plot, g) }), start: fs.existsSync(to + 'start.json'), kind: 'game', state: 'open', practice: true, here, colour: g.colour || COLOURS[n++ % 7], build: taken.build, stamp: taken.stamp };
+    const listing=here?listingFor(R+'games/'+id,g):{};
+    return { ...own, ...listing, ...(plot && { plot, ...wayIn(plot, g) }), start: fs.existsSync(to + 'start.json'), kind: 'game', state: 'open', practice: true, here, colour: g.colour || COLOURS[n++ % 7], build: taken.build, stamp: taken.stamp };
   });
   { const F = L.filter(g => g.view === '2d' && g.here), P = lots(F.length, Object.values(given).map(p => p.key)); F.forEach((g, i) => { if (P[i]) g.lot = P[i]; }); }
   fs.mkdirSync(R + 'site/games', { recursive: true }); fs.writeFileSync(R + 'site/games/.list', JSON.stringify(L)); fs.renameSync(R + 'site/games/.list', R + 'site/games/list.json'); return L;
