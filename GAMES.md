@@ -2,6 +2,8 @@
 
 **Before submission** follow `guide/preview.md`. Record decisions in `decisions/<id>.json`. Wait for maker approval. Submit through Account → My games. For saveGame use only the approved --request JSON.
 
+Before copying an example, use [the seam design prompt](guide/seam-prompt.md) with screenshots and art from the actual game. Show the maker the references beside the finished approach.
+
 Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 2D, give the designer the name, manifest path and `guide/cabinet-prompt.md`. Keep the artwork in `front.art`.
 
 **You need** Bun (`curl -fsSL https://bun.sh/install | bash`, then a new terminal) and, in this folder, two test browsers: `bun install`, then `bunx playwright install webkit chromium` (about 930 MB). More in `README.md`.

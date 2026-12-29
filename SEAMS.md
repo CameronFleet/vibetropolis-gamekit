@@ -2,6 +2,8 @@
 
 A checklist of the seam: the stretch where the street turns into your game while one walks, and back. Nothing fades and nothing is cut. You make the game's half; the tower's door, the hall and the change of the picture are ours. After an update we name these steps by number when a new version of your game needs some of them again. How each thing works stands on the page named.
 
+Start with [the seam design prompt](guide/seam-prompt.md). For example, in a cut-paper bedroom game a leaning stack of books could form the tower. A huge paper bear grips the spine, a clock frames the door and the hall picks up the same amber light and blue shadows. The player meets the same clock at toy scale inside and uses it to find the way back. Choose your own game's landmarks.
+
 ## The gate home
 
 The gate, door or tunnel of your game in which the way home stands, `gate` of your mouth in `game.json`: `guide/gate-home.md`.
