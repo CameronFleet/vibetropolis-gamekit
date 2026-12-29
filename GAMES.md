@@ -56,6 +56,7 @@ bun tools/flat.mjs <id>                          only for 2D: up to the screen, 
 bun tools/dev.mjs                                the street, to walk in yourself
 bun tools/review.mjs <id> <folder of the game>   what our review will say
 bun tools/preview.mjs <id> <folder of the game>  the local maker review before saveGame
+bun tools/package.mjs <build> games/<id> <id>.zip  ZIP for My games
 ```
 
 Try them with the example first: `coinfield` and `example/coinfield`. Pictures land in `shots/`: look at every one.
