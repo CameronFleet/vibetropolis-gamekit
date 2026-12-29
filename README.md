@@ -59,6 +59,20 @@ The practice street includes the player, camera, doors and halls. Performance in
 
 - Check [controls](guide/controls.md), [saves](guide/sound-and-saves.md) and [wearable keepsakes](WEAR.md).
 - Run `bun tools/review.mjs coinfield example/coinfield` with your own ID and release folder. [Review](REVIEW.md) explains what requires a person’s decision.
-- Anyone can [contribute to GameKit](CONTRIBUTING.md). Publishing a game in the city currently requires an invitation and human review.
+- Anyone can [contribute to GameKit](CONTRIBUTING.md).
+
+## Package a game for My games
+
+After [maker review](guide/preview.md), run this command from GameKit with the **finished web build**, **integration folder** and **new ZIP path** in that order.
+
+```sh
+bun tools/package.mjs example/moth-minute games/moth-minute moth-minute.zip
+```
+
+Use your own folders and a new filename outside both folders. The command works offline and leaves both inputs untouched. It includes the original build under `build/` and the integration under `seam/`, including any `proof/listing.json`. Keep licences in the release, keep credentials out and check the exclusions in `patch.json`. Remove symlinks and hidden files from the selected inputs.
+
+Keep the build and seam within 400 MB and 10,000 files combined. The seam can use up to 4 MiB, including up to 256 KiB combined for `game.json`, `adapter.js` and `hall.js`.
+
+Sign in with your verified account, open **Account → My games**, choose the draft matching the game ID and select the ZIP. Check the listing and permissions before submitting. If interrupted, select the same ZIP to resume. No maker key is needed for this route. For direct HTTP uploads see the [creator upload API](https://vibetropolis.com/#creator-upload-api).
 
 Your game stays yours. See the [kit licence](LICENCE.md) and [third-party notices](THIRD-PARTY.md).
