@@ -29,5 +29,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/CameronFleet/vibetropolis-gamekit.git"
+  },
+  "dependencies": {
+    "@threejsverse/avatarkit": "github:CameronFleet/vibetropolis-avatarkit#ef756cad80ffc749e2c38762d4d73f55ad12eb23"
   }
 }

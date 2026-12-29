@@ -1,3 +1,4 @@
+import { gameAvatar } from './avatar.mjs';
 // The seam's half of a version, as plain data, and what it does to a finished game. Nothing from a game or a seam is ever run here.
 //   game.json    what it is                            patch.json   plain find and replace, new files, files to leave out (patch.mjs)
 //   adapter.js   its side of the contract (GAMES.md)   seam.json    what plan.mjs has to watch, and which start-up functions learn to pause ("breathe")
@@ -19,10 +20,10 @@ export const buildName = L => L.find(f => /^b\/[^/]+\//.test(f))?.split('/')[1] 
 
 export function readSeam(dir, id) {
   const L = files(dir), json = (f, or) => { if (!L.includes(f)) { if (or !== undefined) return or; throw Error(`the seam has no ${f}`); } return parse(fs.readFileSync(path.join(dir, f), 'utf8'), f); };
-  const S = { dir, files: L, game: json('game.json'), patch: json('patch.json', { format: 1, changes: [] }), start: json('start.json', null), seam: json('seam.json', {}) };
+  const S = { dir, avatar: gameAvatar(dir), files: L, game: json('game.json'), patch: json('patch.json', { format: 1, changes: [] }), start: json('start.json', null), seam: json('seam.json', {}) };
   if (S.game.id !== id) throw Error(`game.json says "${S.game.id}", the game is "${id}"`); if (!L.includes('adapter.js')) throw Error('the seam has no adapter.js'); { const { bad } = gameRules(S.game); if (bad.length) throw Object.assign(Error('game.json: ' + bad[0]), { all: bad.map(t => 'game.json: ' + t) }); } patchRules(S.patch); seamRules(S.seam);
   if (S.game.way?.file !== undefined && (S.game.way.file !== 'hall.js' || !L.includes('hall.js'))) throw Error('game.json: "way.file" is "hall.js", and that file lies beside game.json');
-  for (const f of L) if (!/^(game|patch|seam|start)\.json$|^(adapter|hall)\.js$|^(add|art|proof)\/|^(licences?|LICENSE|NOTICE)[^/]*$/i.test(f)) throw Error(`games/${id}/ has a file nobody asked for: ${f}. Only game.json, patch.json, seam.json, start.json, adapter.js, hall.js, add/, art/ and licence files may lie there: put your notes and tests somewhere else (guide/files-and-addresses.md)`); return S;
+  for (const f of L) if (!/^(game|avatar|patch|seam|start)\.json$|^(adapter|hall)\.js$|^(add|art|proof)\/|^(licences?|LICENSE|NOTICE)[^/]*$/i.test(f)) throw Error(`games/${id}/ has a file nobody asked for: ${f}. Only game.json, avatar.json, patch.json, seam.json, start.json, adapter.js, hall.js, add/, art/ and licence files may lie there: put your notes and tests somewhere else (guide/files-and-addresses.md)`); return S;
 }
 const word = /^[A-Za-z_$][\w$]*$/;
 export function seamRules(S) { // throws on anything unknown, so a slip of the pen isn't taken for "nothing to watch"
