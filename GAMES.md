@@ -15,6 +15,8 @@ Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 
 
 For a **2D game**, design its cabinet when you set `view`. Choose `front.machine` to match the game, then set its colours, controls housing, marquee and screen shape. Preview the machine in the practice street using [the flat game guide](guide/flat-game.md).
 
+**Choose [players](guide/verse.md#rooms)** in `game.json`. Use `"single"` unless sharing the same world makes sense. Explain the choice in the preview.
+
 The rest of this page is about 3D games. Players walk through its door and down a hall, and the hall turns into your running game, without a cut or a loading screen. They walk home the same way. You bring a finished game; this folder has the rest.
 
 **What fits:** a finished browser game. If one drives, rides or flies, players come in on foot and get in (`guide/vehicle.md`). Other kinds have to wait (`NEXT.md`).

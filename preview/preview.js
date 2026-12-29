@@ -30,7 +30,7 @@ $('#by').textContent = 'by ' + g.maker;
 
 const general = group('Game & controls');
 line(general, g.view.toUpperCase() + ' · ' + (g.kind || g.id), ' /  ' + g.skill + ' skill');
-line(general,'Players', typeof g.players === 'object' ? JSON.stringify(g.players) : g.players || 'Default');
+line(general,'Players', typeof g.players === 'object' ? JSON.stringify(g.players) : g.players || (flat ? 'Default (8)' : 'Solo (default)'));
 if (choices.Game) add(general,'p',choices.Game);
 for (const c of controls) line(general,c.does,[Array.isArray(c.keys) ? c.keys.join(' ') : c.keys,c.touch].filter(Boolean).join('  ·  '));
 if (!controls.some(c => c.touch)) warn(general,'No touch controls listed.');
