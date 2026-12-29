@@ -4,7 +4,9 @@
 
 The kit keeps every `AudioContext`, `<audio>` and `<video>` silent until `enter` and after `leave`.
 
-If your game makes its sound on a "Start" button: players walk in and never press it, so do in `enter` what the button does. A phone starts sound only while a finger is at work, so the kit starts it again at the next touch by itself.
+Start your mixer in `enter` even if the player has never tapped inside your game. Walking in can carry a gesture from the street. If the browser requires another gesture, the kit retries on the next touch.
+
+Route music and effects through your AudioContext destination. GameKit fades this output as players walk in and out. Keep your own volume and mute controls. For streamed music, connect a MediaElementAudioSourceNode to your mixer. Test entry without tapping the game, turning back halfway, and leaving with sound muted.
 
 ### Speech
 
@@ -14,6 +16,8 @@ Speech recognition is off: `window.SpeechRecognition` isn't there.
 
 ## Saves
 
+The hosted frame can reject even reading `localStorage` or `sessionStorage`. Check every menu, including Settings, in the isolated preview. Keep temporary keys in a private Map and persist player preferences with the save.
+
 The street gives your game a private slot through GameKit. In the practice street and as a guest this stays in the browser. When signed in, it also syncs to your account. A player can change a save. Never trust it for rewards in other games.
 
 ```js
@@ -22,7 +26,7 @@ if (saved?.version === 1) restore(saved.data)
 const keep = () => verse.save(snapshot(), { version: 1 }).catch(showSaveError)
 ```
 
-Save plain JSON up to 1 MiB. Save on progress, periodically, in `leave()` and in `checkpoint()`. Call immediately when the tab is going away. Local storage is written before the promise resolves. The latest changes sync when connected, up to six writes per minute. The street asks the player about conflicts. Storage can fail. Show a warning on `offline`, reduce the payload for `too-big`, and check your data for `format`. On `newer` load the selected save again.
+Save plain JSON up to 1 MiB. Save on progress, periodically, in `leave()` and in `checkpoint()`. Call immediately when the tab is going away. If the local journal is full the street tries IndexedDB directly. Wait for the save promise before showing success. On `quota` or `storage`, ask the player to free space or enable storage before leaving. The latest changes sync when connected, up to six writes per minute. The street asks the player about conflicts. Storage can fail. Show a warning on `offline`, reduce the payload for `too-big`, and check your data for `format`. On `newer` load the selected save again.
 
 ## Returning to a game
 
