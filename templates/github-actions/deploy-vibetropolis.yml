@@ -1,0 +1,85 @@
+# Install as .github/workflows/deploy-vibetropolis.yml alongside .github/publish.mjs.
+# Setup: https://github.com/CameronFleet/vibetropolis-gamekit/tree/main/templates/github-actions
+# Link in My games, set VIBETROPOLIS_GAME_ID, then set VIBETROPOLIS_ENABLED=true.
+name: Deploy game to Vibetropolis
+on:
+  push:
+    branches: ['**']  # Only the default branch passes eligibility below.
+  schedule:
+    # Catch up with the latest default branch commit after the rolling 24-hour limit.
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: vibetropolis-production-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  GAME_ID: ${{ vars.VIBETROPOLIS_GAME_ID }}
+
+jobs:
+  eligibility:
+    name: Check the daily publishing slot
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && vars.VIBETROPOLIS_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - id: check
+        run: node .github/publish.mjs check
+
+  build:
+    name: Build and validate dist/
+    needs: eligibility
+    if: needs.eligibility.outputs.version != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      # Customize these steps for your project. Keep the standalone site in dist/.
+      - run: npm ci
+      - run: npm test --if-present
+      - run: npm run build
+      - run: node .github/publish.mjs validate
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Submit UpdateGame and verify the public version
+    needs: [eligibility, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: dist
+      - name: Apply the approved integration and wait for review
+        env:
+          FROM_VERSION: ${{ needs.eligibility.outputs.version }}
+        run: node .github/publish.mjs submit
