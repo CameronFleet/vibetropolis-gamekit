@@ -75,4 +75,8 @@ Keep the build and seam within 400 MB and 10,000 files combined. The seam can us
 
 Sign in with your verified account, open **Account → My games**, choose the draft matching the game ID and select the ZIP. Check the listing and permissions before submitting. If interrupted, select the same ZIP to resume. No maker key is needed for this route. For direct HTTP uploads see the [creator upload API](https://vibetropolis.com/#creator-upload-api).
 
+## Deploy updates from GitHub Actions
+
+Once your game is live, [install the two-file UpdateGame workflow](templates/github-actions/). Connect a public repository in My games to publish from the default branch, with an hourly catch-up and one automated submission per 24 hours. No API key is needed.
+
 Your game stays yours. See the [kit licence](LICENCE.md) and [third-party notices](THIRD-PARTY.md).
