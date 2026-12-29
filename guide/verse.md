@@ -28,7 +28,7 @@ All of it, apart from what only the street and `frame.js` say to each other (mar
 
 ## Rooms
 
-Choose in `game.json` before submission. In 3D, `"players": "single"` (also the default when omitted) keeps the game private to the player after the shared tower hall. With `"players": { "room": 24 }`, nearby walkers can see one another on either side of the seam and inside the game. The street still owns the connection. Presence alone leaves gameplay, saves and collisions independent. Use a room only when all visitors share the same map and coordinate system. Test a return walk with two browser profiles on the hosted street.
+Choose in `game.json` before submission. In 3D, `"players": "single"` (also the default when omitted) keeps the game private to the player after the shared tower hall. With `"players": {}` and a [shared-world listing](listing.md), nearby walkers can see one another on either side of the seam and inside the game. The street still owns the connection. Presence alone leaves gameplay, saves and collisions independent. Use a room only when all visitors share the same map and coordinate system. Test a return walk with two browser profiles on the hosted street.
 
 The street handles the connection, names, emotes, blocks and the list at the edge. For 3D figures, answer `where()` in game coordinates, including height and yaw, and add this to your adapter before `join` (like Coin Field).
 

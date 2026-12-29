@@ -1,6 +1,6 @@
 # Add a game to Vibetropolis
 
-**Before saveGame (MCP, website or GitHub)** follow `guide/preview.md` for both kinds of game. Record every decision in `decisions/<id>.json`. Show the local link and wait for the maker to approve on the page. Use only the approved `--request` output.
+**Before submission** follow `guide/preview.md`. Record decisions in `decisions/<id>.json`. Wait for maker approval. Submit through Account → My games. For saveGame use only the approved --request JSON.
 
 Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 2D, give the designer the name, manifest path and `guide/cabinet-prompt.md`. Keep the artwork in `front.art`.
 
@@ -15,7 +15,7 @@ Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 
 
 For a **2D game**, design its cabinet when you set `view`. Choose `front.machine` to match the game, then set its colours, controls housing, marquee and screen shape. Preview the machine in the practice street using [the flat game guide](guide/flat-game.md).
 
-**Choose [players](guide/verse.md#rooms)** in `game.json`. Use `"single"` unless sharing the same world makes sense. Explain the choice in the preview.
+Choose [players](guide/verse.md#rooms) and confirm the public listing with the creator. Read `guide/listing.md`.
 
 The rest of this page is about 3D games. Players walk through its door and down a hall, and the hall turns into your running game, without a cut or a loading screen. They walk home the same way. You bring a finished game; this folder has the rest.
 

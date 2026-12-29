@@ -5,7 +5,7 @@ For the game in `guide/example-game.md`. These files lie in `games/coinfield/`; 
 `games/coinfield/game.json`
 ```json
 { "id": "coinfield", "name": "Coin Field", "maker": "Example", "canvas": "#view",
-  "players": { "room": 24 },
+  "players": {},
   "skill": "adventure",
   "resumePosition": true,
   "keepsakes": [
