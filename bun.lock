@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "@threejsverse/gamekit",
+      "dependencies": {
+        "@threejsverse/avatarkit": "github:CameronFleet/vibetropolis-avatarkit#ef756cad80ffc749e2c38762d4d73f55ad12eb23",
+      },
       "devDependencies": {
         "playwright": "^1.65.0",
         "three": "^0.187.0",
@@ -11,6 +14,8 @@
     },
   },
   "packages": {
+    "@threejsverse/avatarkit": ["@threejsverse/avatarkit@github:CameronFleet/vibetropolis-avatarkit#ef756ca", { "dependencies": { "three": "^0.187.0" } }, "CameronFleet-vibetropolis-avatarkit-ef756ca", "sha512-SHtdmo2MV5bcnWB9hc1++KSPRyDSU1IW1Ci4a7GUbJ4KmKuFxzmoCdyhwmle9elsbPLOrSAnzquruHTeuTzdfg=="],
+
     "playwright": ["playwright@1.66.1", "", { "dependencies": { "playwright-core": "1.66.1" }, "bin": { "playwright": "cli.js" } }, "sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw=="],
 
     "playwright-core": ["playwright-core@1.66.1", "", { "bin": { "playwright-core": "cli.js" } }, "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="],

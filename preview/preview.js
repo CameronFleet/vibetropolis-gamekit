@@ -205,3 +205,13 @@ $('#approve').onclick = async () => {
   $('#approve').disabled = false;
   $('dialog').close();
 };
+
+if (d.avatarName) {
+  const panel = add($('#rack').parentNode, 'section');
+  add(panel, 'h2', 'Public avatar · ' + d.avatarName);
+  const photo = add(panel, 'img');
+  photo.style.width = '100%';
+  photo.src = '/avatar.png';
+  photo.alt = d.avatarName + ' from four angles, walking and running';
+  add(panel, 'p', 'Anyone can wear this avatar while your game is live. Check all sides and confirm you have permission to share it.');
+}

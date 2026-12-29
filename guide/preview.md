@@ -47,3 +47,9 @@ bun tools/preview.mjs coinfield example/coinfield --request
 ```
 
 This prints the JSON for `saveGame` only when the release, seam, licences, choices and scan match the local approval in `out/preview/<id>.json`. Keep `build.handed` in the request so the service checks the files too. Use only with authorised maker access and folders accepted by the service. Moving the hand-in to different paths requires a fresh preview. Never send the companion file or receipt. A maker's approval still leaves the service's own human review to do.
+
+### Optional public game avatar
+
+Put one fixed AvatarKit character in `games/<id>/avatar.json`, next to `game.json`. Include it as `seam/avatar.json` in the submission. Omit the file for no avatar. Use the [AvatarKit guide](https://vibetropolis.com/avatar.md) and check your character in its viewer. The file must fit 200,000 bytes and contain one character without options or outfits. The preview shows six poses. The public identity comes from the game, so a local character ID cannot overwrite another avatar.
+
+Anyone can wear it for free in **From games** while this version is live. Only submit a character you can distribute for other players to wear. Safety and originality review includes the text, sides, close-ups and animation. Address offensive lettering or gestures, impersonation and copied designs. An unresolved finding keeps this version private. To update or retire the character, submit a new version with a replacement file or omit it.

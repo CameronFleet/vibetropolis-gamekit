@@ -1,3 +1,5 @@
+import { picture, png } from '@threejsverse/avatarkit/picture';
+import * as zlib from 'node:zlib';
 import { listingFor } from './listed.mjs';
 // Local maker review. The street never shares the approval page's origin.
 if (import.meta.main) await import('./say.mjs');
@@ -71,7 +73,7 @@ export async function preview(id, folder, root = process.cwd()) {
   const start = out => [plot.at[0] + out*Math.sin(plot.yaw), plot.at[1] + out*Math.cos(plot.yaw), plot.yaw + Math.PI];
   const at = start(flat ? 13 : 36);
   const design = flat ? frontOf(game) : towerOf(game);
-  const data = { presentation:d.presentation, at, fitting: start(36), design, game, choices, issues, warnings, licences: request.licences, scan, sources,
+  const data = { avatarName: seam.avatar?.name, presentation:d.presentation, at, fitting: start(36), design, game, choices, issues, warnings, licences: request.licences, scan, sources,
     patch: seam.patch, seam: seam.seam, start: seam.start, address: addressOf(plot), built: place.built, revision };
   const local = { hostname: '127.0.0.1', port: 0 };
   const deny = () => new Response('Unavailable', { status: 403 });
@@ -89,6 +91,7 @@ export async function preview(id, folder, root = process.cwd()) {
     if (!file) return new Response('Missing', { status: 404 });
     return serve(file, "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self' blob:; media-src 'self' blob: data:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self' " + ui.url.origin);
   } });
+  const portrait = seam.avatar && png(picture(seam.avatar,{cell:160,high:290}), zlib);
   const ui = Bun.serve({ ...local, fetch(r) {
     if (r.headers.get('host') !== ui.url.host) return deny();
     const p = new URL(r.url).pathname;
@@ -104,6 +107,7 @@ export async function preview(id, folder, root = process.cwd()) {
     }
     if (r.method !== 'GET') return deny();
     const policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src " + street.url.origin + "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    if (p === '/avatar.png' && portrait) return serve(new Blob([portrait],{type:'image/png'}),policy);
     if (p === '/review') return serve(new Blob([JSON.stringify({ ...data, street: street.url.origin })], { type:'application/json' }), policy);
     if (p === '/board.mjs'||p === '/listing.mjs') return serve(Bun.file(path.join(kit,'tools',p),{type:'text/javascript'}),policy);
     if (p === '/display.woff2') return serve(assets.get(p), policy);

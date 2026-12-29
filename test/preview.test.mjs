@@ -13,6 +13,7 @@ async function example(id, check, blocked = false) {
     const seam = path.join(root, 'games', id), release = path.join(root, 'release');
     fs.cpSync(path.join(kit,'games',id), seam, { recursive:true });
     fs.cpSync(path.join(kit,'example',id), release, { recursive:true });
+    if (!blocked && id==='moth-minute') fs.copyFileSync(path.join(kit,'node_modules/@threejsverse/avatarkit/examples/lighthouse.json'), path.join(seam,'avatar.json'));
     if (blocked) fs.writeFileSync(path.join(release,'blocked.js'), 'eval("1")');
     const file = path.join(root,'decisions',id+'.json');
     fs.mkdirSync(path.dirname(file));
@@ -33,6 +34,10 @@ async function example(id, check, blocked = false) {
 }
 
 test('one local game, isolated approval and an exact saveGame request', () => example('moth-minute',async ({id,release,seam,d,url,approve,request,notes,file}) => {
+  assert.ok(d.avatarName);
+  const portrait=await fetch(url+'avatar.png');
+  assert.equal(portrait.headers.get('content-type'),'image/png');
+  assert.ok((await portrait.arrayBuffer()).byteLength>1000);
   assert.notEqual(new URL(url).origin,d.street);
   assert.equal((await fetch(url+'games/list.json')).status,403);
   assert.equal((await fetch(d.street+'/review')).status,404);
