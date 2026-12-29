@@ -81,6 +81,8 @@ test('Coin Field makes its figure anew when the player becomes somebody else', a
   assert.equal(win.verse.room.scene, win.verse.inside.scene);
   assert.equal(win.verse.room.avatar, avatar);
   assert.deepEqual(hero.children.map(o => o.name), ['1']);
+  win.verse.body = () => ({ skin: ++asked });
+  Object.defineProperty(parent, 'verseBody', { get() { throw Error('Cross-origin parent'); } });
   game.changed({ body: 2 });
   assert.deepEqual(hero.children.map(o => o.name), ['2']);
   assert.equal(gone, 1);

@@ -60,6 +60,8 @@ The player's figure stays the same in every game. Scale all of it to your world,
 
 ### Three.js games
 
+Hosted games run in an isolated frame. Read the visitor from `window.verse.body()` after the bridge is ready. The local practice street may only expose `parent.verseBody()`. Always check for `window.verse.body` first, as even reading a property of the parent can throw in the published game. The zero-argument call returns the body immediately.
+
 Import `avatar` from `../avatar.js` in your adapter. GameKit builds it from AvatarKit and resolves `three` through your game's import map. It uses the game's lights, fog and tone mapping. The player keeps their smooth normals, clothing, surface details and gait.
 
 ```js
@@ -67,7 +69,7 @@ import { avatar } from '../avatar.js';
 let player;
 function changed() {
   player?.dispose();
-  player = avatar(parent.verseBody());
+  player = avatar(window.verse.body?.() ?? parent.verseBody());
   hero.add(player.g);
 }
 changed();
@@ -77,7 +79,7 @@ Pass `changed` to `verse.join`. Keep position and facing on your own `hero` grou
 
 ### Rigid pieces
 
-`parent.verseBody()` includes the fitted `skin` used above and the rigid pieces `{ head, torso, arms: [2], legs: [2], sizes }` for custom renderers and equipment fitting.
+`window.verse.body()` includes the fitted `skin` used above and the rigid pieces `{ head, torso, arms: [2], legs: [2], sizes }` for custom renderers and equipment fitting.
 - A piece is `{ p, c }`: triangles as plain lists of positions and linear colours, nine numbers each.
 - An arm is `{ up, lo, at, elbow }`, a leg `{ up, lo, at, knee }`: two pieces, where shoulder or hip is, and where elbow or knee is from there. `up` is counted from `at`, `lo` from elbow or knee, head and torso from the ground.
 - The figure looks along +z, and `[0]` is the side with x below 0. If your hero looks along -z, turn the whole figure by half a turn; don't mirror it.
@@ -89,3 +91,5 @@ Pass `changed` to `verse.join`. Keep position and facing on your own `hero` grou
 Clothes and weapons of your own game on this body, whatever its shape: `WEAR.md` and `wear.js`. They work from `sizes`, which the world measures on each character. Ask with `parent.verseBody({ wears: ['head', 'rightHand', 'leftHand'] })`, naming only the places where your game puts something on now: the character's own hat, or what it holds there, is then left off.
 
 **The player changes in the street:** they may pick another character while your game is loaded and out of sight. Then the host calls `changed(me)`, and `me.body` is a number that goes up with every change. Make the new figure there, quickly: today nobody waits for it, so they may be in before it is done. If your game has no `changed`, make the figure anew in `enter` when `me.look` is another than last time.
+
+**Animation.** See [Animate the game avatar](preview.md#animate-the-game-avatar) for rig pivots, gait and custom motion. The public game avatar is a choice players can wear. Preserve their current selection on the walk. Use the AvatarKit figure above to retain its gait and clips. Pass elapsed seconds and actual speed in metres per second to `player.update` each frame, including zero speed at rest. Reset the movement sample after a teleport.

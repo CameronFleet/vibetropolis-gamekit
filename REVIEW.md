@@ -26,7 +26,7 @@ The kit checks that `game.json` declares one shared skill and no more than five 
 |---|---|
 | Squeezed (minified) code | Hand in the readable build: no `--minify`. For three.js take `three.module.js` and `three.core.js`, not the `.min.js` files; `patient` needs those too. Files the game doesn't load: name them under `skip` |
 | An address outside, in code, page, style or model | Put the file into your folder. A server of your own: name it under `servers` in `game.json`. That is only proposed so far (`NEXT.md`): the review asks a person, and the practice street lets nothing through, so the game has to run without it |
-| `parent`, `top`, `opener`, other pages, a service worker | Only `parent.verseBody()` is allowed |
+| `parent`, `top`, `opener`, other pages, a service worker | Use `window.verse.body()` in the hosted player. Only local practice may need a fallback to `parent.verseBody()` |
 | `localStorage.clear()`, cookies | Use keys with your own prefix, `<id>.` |
 | `location.reload()` and moving the page | `verse.reload()`, `verse.leave()` |
 | `eval`, `new Function`, code out of text, scrambled code, packed files with code in them | Write it as plain code in a file |
