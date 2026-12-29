@@ -20,7 +20,7 @@ Changing a game's code is allowed, in a copy and through named changes. What has
 
 ## Plain data
 
-A game runs in a frame of its own, with its own three.js, HUD and saves. Hand over plain data only, no functions apart from the answers in `guide/answers.md`, and never use `parent` or `top`, except for `parent.verseBody()`. Today only games we have read are let in; what will keep strangers' games apart later is in `guide/next-state.md`, "Isolation".
+A game runs in its own frame with its own three.js, HUD and saves. Exchange plain data through the bridge. For the visitor’s character, use the hosted and local example in [the passport guide](passport.md#threejs-games).
 
 ## Versions
 

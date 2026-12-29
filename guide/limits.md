@@ -15,4 +15,4 @@
 - **The tab.** The game can't send it elsewhere. Links with `target="_blank"` work.
 - **`alert`, `confirm` and `prompt`, forms that submit, and downloads** don't work in the frame. Build your own dialogue; read a form's fields in a script.
 - **Speech recognition** isn't there, and speech uses only installed voices: `guide/sound-and-saves.md`.
-- **`parent` and `top`,** except for `parent.verseBody()`.
+- **`parent` and `top`,** except for a local practice fallback after checking `window.verse.body`.

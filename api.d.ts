@@ -126,7 +126,7 @@ declare global {
   interface Window {
     verse: Verse;
     /** [works] Called as parent.verseBody(): the character the player chose, 1.33 times life size.
-     *  Reaches into the street's page, so it goes away once verse.body() is there. */
+     *  Local practice fallback only. Check verse.body first in hosted games. */
     verseBody?: (ask?: { /** [works] Where your game puts something on now. What the character has there itself (hat or tall hair, or what it holds) is left off. */ wears?: ('head' | 'rightHand' | 'leftHand')[] }) => Pieces;
   }
 }
@@ -566,8 +566,10 @@ export interface Verse {
   readonly me: Passport | null;
   /** [works] A report in the middle of play. */
   stats?(report: Report): void;
+  /** [works] Hosted player. The local practice street may omit this method. */
+  body?(): Pieces;
   /** [next] */
-  body?(ask?: BodyAsk & { form?: 'skin' }): Promise<SkinBody>;
+  body?(ask: BodyAsk & { form?: 'skin' }): Promise<SkinBody>;
   body?(ask: BodyAsk & { form: 'pieces' }): Promise<PiecesBody>;
   /** [next] */
   sprites?(ask?: SpriteAsk): Promise<Sprites>;

@@ -7,7 +7,7 @@ hero.clear();
 let player;
 function figure() {
   player?.dispose();
-  player = avatar(parent.verseBody());
+  player = avatar(window.verse.body?.() ?? parent.verseBody());
   hero.add(player.g);
 }
 figure();
