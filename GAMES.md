@@ -1,8 +1,8 @@
 # Add a game to Vibetropolis
 
-**Before submission** follow `guide/preview.md`. Record decisions in `decisions/<id>.json`. Wait for maker approval. Submit through Account → My games. For saveGame use only the approved --request JSON.
+For animation and submission see `guide/preview.md`. Record decisions in `decisions/<id>.json`. Wait for maker approval. Submit through Account → My games. For saveGame use only the approved --request JSON.
 
-Design the crossing with `guide/seam-prompt.md`.
+Design the seam with `guide/seam-prompt.md`.
 
 Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 2D, give the designer the name, manifest path and `guide/cabinet-prompt.md`. Keep the artwork in `front.art`.
 

@@ -53,3 +53,22 @@ This prints the JSON for `saveGame` only when the release, seam, licences, choic
 Put one fixed AvatarKit character in `games/<id>/avatar.json`, next to `game.json`. Include it as `seam/avatar.json` in the submission. Omit the file for no avatar. Use the [AvatarKit guide](https://vibetropolis.com/avatar.md) and check your character in its viewer. The file must fit 200,000 bytes and contain one character without options or outfits. The preview shows six poses. The public identity comes from the game, so a local character ID cannot overwrite another avatar.
 
 Anyone can wear it for free in **From games** while this version is live. Only submit a character you can distribute for other players to wear. Safety and originality review includes the text, sides, close-ups and animation. Address offensive lettering or gestures, impersonation and copied designs. An unresolved finding keeps this version private. To update or retire the character, submit a new version with a replacement file or omit it.
+
+### Animate the game avatar
+
+Design movement alongside the silhouette. Start from the character's behaviour in play. A clockwork toy might pause on each step, a paper puppet might turn a stiff paw about a brass pin. Use AvatarKit's [Custom animation](https://vibetropolis.com/avatar.md#custom-animation) rules. Both `gait` and `motion` belong in the same `avatar.json` as the rig. The six preview poses only show part of the movement.
+
+- Place each rig joint at the centre of its visible hinge. Draw the moving piece in local coordinates around that point. Keep rigid pieces on one bone. Keep the pin centred when the limb turns. Check both sides, especially at the extremes of a swing.
+- Tune `gait` for pace, bounce and arm swing. Add optional `motion` clips for idle, walk, run, jump and a signature move (`emote`). The keys add local rotations in degrees to the base pose. Walk and run follow stride. The game controls travel and jump height.
+- For example, try this small head tilt and left shoulder wave. Replace the gestures with ones that belong to the character.
+
+```json
+{
+  "motion": {
+    "idle": { "seconds": 4, "keys": [{}, {"head":[0,0,6]}, {}, {"head":[0,0,-6]}] },
+    "emote": { "seconds": 2, "keys": [{}, {"leftUpperArm":[0,0,95]}, {"leftUpperArm":[0,0,65]}, {"leftUpperArm":[0,0,105]}, {}] }
+  }
+}
+```
+
+Play Stand, Walk, Run, Jump and Emote in the AvatarKit viewer from front, side and back. Watch a full loop and the return to rest. Check foot contact, joint gaps, slipping pins and clipping. In a supported 3D game, wear the avatar and try **V → Signature move** on foot. Verify a change of character and a return to the street. Report which actions you actually tested.
