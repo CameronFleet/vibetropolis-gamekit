@@ -1,4 +1,5 @@
 { "id": "coinfield", "name": "Coin Field", "maker": "Example", "canvas": "#view",
+  "players": {},
   "skill": "adventure",
   "resumePosition": true,
   "keepsakes": [

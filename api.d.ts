@@ -379,7 +379,7 @@ export interface Manifest {
   memory?: number;
   /** [proposed] Addresses of the game's own servers, for example 'wss://play.example.com'. Every other address is blocked. */
   servers?: string[];
-  /** [works] A room by default. Single for solo play. Share enables a small numeric state for co-op games. */
+  /** [works] 3D defaults to solo. A hosted shared-world listing enables nearby visitors without a fixed room size. 2D defaults to eight places. Share enables a small numeric state for co-op games. */
   players?: 'single' | { room?: number; share?: boolean; turns?: boolean };
   /** [works] Licence of the code and of the art, shown in the street's credits. */
   licence?: string;

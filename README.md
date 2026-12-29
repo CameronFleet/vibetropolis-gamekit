@@ -6,6 +6,8 @@
 
 # Vibetropolis GameKit
 
+**Working with an AI?** [Copy the starter prompt](https://vibetropolis.com/gamekit/#copy-kit) or read the [agent instructions](https://vibetropolis.com/gamekit/agent.md). [Choose your play mode and design your listing](guide/listing.md).
+
 Give a browser game an address in **Vibetropolis**. Put a 2D game in an arcade cabinet or build a tower that players can walk through into a 3D world. Try both on a local practice street.
 
 **[Add a game ↗](https://vibetropolis.com/#add-game) · [Creator guide](GAMES.md) · [API types](api.d.ts) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [AvatarKit ↗](https://github.com/CameronFleet/vibetropolis-avatarkit)**
