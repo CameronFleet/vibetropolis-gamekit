@@ -1,10 +1,11 @@
 // Walks from the world into a game, plays a moment, and walks out again: with a thumb at phone size, with W at laptop size. bun tools/enter.mjs [game id]  Pictures in shots/enter-*.png
-import { approach } from './approach.mjs';
+import { approach, hubView } from './approach.mjs';
 import './say.mjs'; import { openLocal } from './browser.mjs'; import { start, past } from './place.mjs'; import { url, stop } from './serve.mjs'; import { streetSeen } from './home.mjs'; import { walker } from './walker.mjs'; import fs from 'fs';
 const D = process.cwd() + '/shots/'; fs.mkdirSync(D, { recursive: true }); const size = process.env.SIZE || 'iphone', { page, close, chip } = await openLocal({ browser: process.env.B || 'webkit', size }), { go, halt } = walker(page, size); const errs = []; page.on('pageerror', e => errs.push('PE ' + e.message)); page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message|KHR_parallel_shader_compile|An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing\./.test(m.text())) /* Chrome's own notes about the graphics driver aren't the game's */ errs.push(m.text().slice(0, 260)); }); page.on('response', r => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); });
 const shot = n => page.screenshot({ path: `${D}enter-${n}.png` }), end = async c => { console.log([...new Set(errs)].slice(0, 20).join('\n') || 'no errors'); await Promise.race([close(), new Promise(r => setTimeout(r, 5000))]); stop(); process.exit(c); };
 await page.goto(url + '?dpr=1&at=' + start(process.argv[2])); await page.waitForFunction(() => window.__tv?.on && __tv.game, null, { timeout: 90000 }); const id = process.argv[2] || (await page.evaluate(() => __tv.game.list[0]?.id)); console.log('game', id);
 await page.waitForFunction(() => __tv.hall?.room?.ready, null, { timeout: 60000 }); await shot('door'); await go(); await page.waitForFunction(() => __tv.hall.in, null, { timeout: 30000 }); await shot('hall');
+await hubView(page, D + 'enter');
 try { await page.waitForFunction(() => __tv.game.cur?.ready, null, { timeout: 90000 }); } catch { console.log('never ready', await page.evaluate(() => [__tv.game.cur?.V?.errors, !!__tv.game.cur?.V])); await shot('stuck'); await end(1); }
 console.log('ready after', await page.evaluate(() => __tv.game.cur.ms), 'ms');
 await approach(page, D + 'enter', [70, 50]);

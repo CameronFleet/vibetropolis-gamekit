@@ -2,6 +2,18 @@
 import { unlinkSync } from 'node:fs';
 import { past } from './place.mjs';
 
+// Start at the tower door. The distance to the game can still be unknown.
+function atHubView({ me, hall } = window.__tv) {
+  return hall.in && me.x - me.w.ox - hall.room.E >= 12;
+}
+
+export async function hubView(page, prefix) {
+  const path = prefix + '-hub.png';
+  try { unlinkSync(path); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+  await page.waitForFunction(atHubView, undefined, { timeout: 30000 });
+  await page.screenshot({ path });
+}
+
 export async function approach(page, prefix, distances = [70, 50, 20]) {
   for (const metres of distances) {
     const path = prefix + '-before' + metres + '.png';
