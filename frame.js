@@ -147,22 +147,48 @@ void main(){if(all>.5){o=vec4(1.);return;}if(q.w>500.){o=vec4(0.,0.,0.,soft());r
   const tapes = new Set(), play = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { if (tapes.size > 24) for (const m of tapes) if (m.paused && !m.verseWas) tapes.delete(m); tapes.add(this); if (!V.silent) return play.call(this); if (this.tagName === 'AUDIO') { this.verseWas = 1; return Promise.resolve(); } if (!this.muted) this.verseMute = this.muted = true; return play.call(this); };
   // A seam gain follows the walker independently of the game's volume and mute.
   // Keep the native destination and the return value of chained connections.
+  // WebKit can collect and recreate the destination wrapper during a walk.
+  // Keep the gain with the live context so the rest of the fade still reaches it.
   const sounds = new Set(), buses = new WeakMap();
   let share = 1;
   if (window.AudioNode) {
     const node = AudioNode.prototype, { connect, disconnect } = node;
     node.connect = function (target, ...args) {
-      const bus = buses.get(target);
-      if (!bus || this.context !== bus.context) return connect.call(this, target, ...args);
+      const bus = buses.get(this.context);
+      if (!bus || target !== this.context.destination) return connect.call(this, target, ...args);
       connect.call(this, bus, ...args);
       return target;
     };
     node.disconnect = function (...args) {
-      const bus = buses.get(args[0]);
-      if (bus && this.context === bus.context) args[0] = bus;
+      const bus = buses.get(this.context);
+      if (bus && args[0] === this.context.destination) args[0] = bus;
       return disconnect.apply(this, args);
     };
   }
+  // Opt-in phone diagnostics. Only levels and clock state leave the mixer.
+  const meters = new WeakMap();
+  V.soundStatus = () => {
+    const result = [];
+    for (const c of sounds) {
+      if (c.state === 'closed' || result.length >= 4) continue;
+      const bus = buses.get(c);
+      if (!bus) continue;
+      let meter = meters.get(c);
+      if (!meter && c.createAnalyser) {
+        meter = c.createAnalyser();
+        bus.connect(meter);
+        meters.set(c, meter);
+      }
+      let peak = 0;
+      if (meter) {
+        const samples = new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(samples);
+        for (const value of samples) peak = Math.max(peak, Math.abs(value));
+      }
+      result.push(c.state + ' t=' + c.currentTime.toFixed(1) + ' gain=' + bus.gain.value.toFixed(2) + ' peak=' + peak.toFixed(4));
+    }
+    return (V.silent ? 'muted ' : '') + (result.join(', ') || 'unopened');
+  };
   V.mixSound = value => {
     if (!Number.isFinite(value)) return;
     const next = Math.max(0, Math.min(1, value));
@@ -170,7 +196,7 @@ void main(){if(all>.5){o=vec4(1.);return;}if(q.w>500.){o=vec4(0.,0.,0.,soft());r
     share = next;
     for (const c of sounds) {
       if (c.state === 'closed') { sounds.delete(c); continue; }
-      buses.get(c.destination)?.gain.setTargetAtTime(share, c.currentTime, .09);
+      buses.get(c)?.gain.setTargetAtTime(share, c.currentTime, .09);
     }
   };
   for (const k of ['AudioContext', 'webkitAudioContext']) { const C = window[k]; if (C) window[k] = class extends C {
@@ -181,7 +207,7 @@ void main(){if(all>.5){o=vec4(1.);return;}if(q.w>500.){o=vec4(0.,0.,0.,soft());r
         const bus = this.createGain();
         bus.gain.value = share;
         bus.connect(this.destination);
-        buses.set(this.destination, bus);
+        buses.set(this, bus);
       }
       if (V.mode !== 'free') this.verse('suspend');
     }

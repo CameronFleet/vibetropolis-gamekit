@@ -40,9 +40,12 @@ test('walking in and out fades the final output while game volume and suspension
   volume.gain.value = .7;
   V.quiet(false);
   assert.equal(ctx.state, 'running');
+  // WebKit can recreate the JS wrapper for a native destination between frames.
+  ctx.destination = new AudioNode(ctx);
   for (const share of [.3, .8, 1, .5, 0]) {
     V.mixSound(share);
     assert.equal(bus.gain.value, share);
+    assert(V.soundStatus().includes('running t=12.0 gain=' + share.toFixed(2)));
     assert.equal(volume.gain.value, .7);
   }
   ctx.suspend();
