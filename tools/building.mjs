@@ -10,5 +10,9 @@ export async function tryBuilding(g, limit) {
   const s = shape(frontOf(g), LOT);
   if (s.tris > TRIS) bad.push(`front: ${s.tris} triangles, ${TRIS} are allowed`);
   if (s.high > LOT.high) bad.push(`front: ${s.high.toFixed(1)} m high, ${LOT.high} are allowed`);
-  return { bad, say: [`front: ${s.tris} triangles, ${s.high.toFixed(1)} m high, ${s.wide} m wide, its screen ${s.screen.w} by ${s.screen.h} m`] };
+  const advice = [];
+  if (s.wide < 1.24 || s.high < 2.22)
+    advice.push('front: Check the silhouette in the 1.42 m bay. Use front.art.fins for a connected wider or taller shape (guide/cabinet-prompt.md).');
+  if (!g.front?.boot) advice.push('front: Default loading screen. Design front.boot for this game (guide/cabinet-loading.md).');
+  return { bad, say: [`front: ${s.tris} triangles, ${s.high.toFixed(1)} m high, ${s.wide} m wide, its screen ${s.screen.w} by ${s.screen.h} m`, ...advice] };
 }

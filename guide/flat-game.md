@@ -1,6 +1,6 @@
 # A 2D game
 
-Is your game a flat picture (canvas 2D, Phaser, Pixi, three.js with an orthographic camera)? Then it has no tower, no hall, no mouth and no `verse.lens`. It occupies a freestanding arcade cabinet with your title, maker credit, controls and live screen. Walk up to the deck and press E or tap Play to bring the camera square to the game. A standard cabinet is 82 cm wide and deep. The featured slots allow wider sculpted panels. See the [cabinet design prompt](cabinet-prompt.md) for artwork, dimensions and limits.
+Is your game a flat picture (canvas 2D, Phaser, Pixi, three.js with an orthographic camera)? Then it has no tower, no hall, no mouth and no `verse.lens`. It occupies a freestanding arcade cabinet with your title, maker credit, controls and live screen. Walk up to the deck and press E or tap Play to bring the camera square to the game. A standard cabinet is 82 cm wide and deep. All current bays allow a sculpted outline up to 1.38 m wide and 2.45 m tall. Design the whole silhouette and the [loading screen](cabinet-loading.md) together. See the [cabinet design prompt](cabinet-prompt.md) for artwork, dimensions and limits.
 
 `"view": "3d"`: the player walks into your game's space with the street's camera. `"view": "2d"`: your game is a flat picture the camera stands square to.
 
@@ -53,6 +53,7 @@ All of `front` is optional. Without it you get one of five looks, always the sam
 | `frame` | Round the screen: `neon`, `bulbs`, `plain` |
 | `screen` | The shape of your picture: `wide` 16:10 (default), `square`, `tall` 3:4. On an upright phone `square` and `tall` are larger |
 | `word` | One word in neon above the coin door, up to 8 letters. Default `PLAY` |
+| `boot` | [Pixel-art loading scene](cabinet-loading.md) with a custom setting and animated sprites. |
 | `art` | Optional profile, controls, side and apron art, crown and sculpted fins. See [cabinet design](cabinet-prompt.md). |
 
 ## Try it

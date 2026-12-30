@@ -405,7 +405,20 @@ export interface CabinetArt {
   crown: CabinetPolygon[];
   apron: CabinetPolygon[];
 }
+export interface CabinetSprite {
+  x: number; y: number;
+  scale?: number; period?: number; phase?: number; dx?: number; dy?: number;
+  /** One array of equal-length indexed pixel rows per pose. */ frames: string[][];
+}
+export interface CabinetBoot {
+  sky: [string, string];
+  palette: string[];
+  stars?: number;
+  scenery?: number[][];
+  sprites: CabinetSprite[];
+}
 export interface Front {
+  /** Indexed loading scene. See guide/cabinet-loading.md. */ boot?: CabinetBoot;
   /** Illustrated panels and shaped topper. See guide/cabinet-prompt.md. */ art?: CabinetArt;
   /** Physical controls and housing in the arcade. */ machine?: 'classic' | 'shooter' | 'tabletop' | 'console';
   /** Wall, trim, cloth: 2 or 3 of '#rrggbb'. */ colours?: string[];

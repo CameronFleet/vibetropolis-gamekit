@@ -1,5 +1,6 @@
 // The small front of a 2D game as game.json describes it ("front"): every list, number, rule and default. Plain data in, plain sentences out; no three.js, no files.
 // Import, review, street and practice street all read this one file. What the words look like: shape.js, material.js. For makers: guide/flat-game.md.
+import { bootError } from './boot-format.js';
 import { hash, rgb } from '../tower/format.js';
 export const LOT = { width: 8, depth: 8, high: 6, least: 0.82 }; // metres; no front is larger. least: a lot narrower or flatter than that is none
 export const TRIS = 3000; // triangles, at most
@@ -8,7 +9,7 @@ export const SHAPE = { wide: [4.8, 3], square: [3, 3], tall: [2.25, 3] }; // the
 export const LETTERS = 8; // the neon word on the pier, one letter below the other
 export const MACHINES = ['classic', 'shooter', 'tabletop', 'console'];
 const RULES = { machine: MACHINES, material: WALL, top: TOP, frame: RIM, screen: Object.keys(SHAPE) };
-export const FIELDS = ['art', 'colours', 'light', 'word', ...Object.keys(RULES)];
+export const FIELDS = ['art', 'boot', 'colours', 'light', 'word', ...Object.keys(RULES)];
 const HEX = /^#[0-9a-f]{6}$/i,
   bright = c => HEX.test(c) && Math.max(...rgb(c)) >= 0.5,
   show = v => JSON.stringify(v)?.slice(0, 40) ?? 'missing';
@@ -26,6 +27,10 @@ export function frontRules(f) {
   if (f.light !== undefined && !bright(f.light)) no('light', `is ${show(f.light)}, but has to be a colour bright enough for a neon sign: one of its three parts at least bb`);
   if (f.word !== undefined && !(typeof f.word === 'string' && /^[\p{L}\p{N}!?&+-]+$/u.test(f.word) && [...f.word].length <= LETTERS))
     no('word', `is ${show(f.word)}, but has to be one word of 1 to ${LETTERS} letters`);
+  if (f.boot !== undefined) {
+    const problem = bootError(f.boot);
+    if (problem) no('boot', problem + ' (guide/cabinet-loading.md)');
+  }
   if (f.art !== undefined) {
     const a = f.art;
     if (!a || !['round','stepped','swept'].includes(a.profile) || !['stick','twin','ball'].includes(a.controls))

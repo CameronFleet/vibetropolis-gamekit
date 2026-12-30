@@ -2,6 +2,7 @@
 //   const f = makeFront(THREE, g, { at: [x, z], yaw, width, depth }, { U, COM, foot, fine });  scene.add(f.root)
 // g: an entry of the register or a game.json. at: the lot's middle; yaw: the way it looks, as for a tower; U, COM: the street's uniforms and shader text; foot: the pavement's height; fine: 0.5 makes the sign's picture half as large
 // street: [x, z] when the front goes into a street that is turned by half a turn round that spot, as the city's is: scene is then the street's own group
+import { bootPainter } from './boot.js';
 import { LOT, frontOf } from './format.js';
 import { shape } from './shape.js';
 import { wallMaterial, screenMaterial, poolMaterial, signPicture } from './material.js';
@@ -34,7 +35,38 @@ export function makeFront(T, g, lot, { U, COM, foot = 0, fine = 1, street }) {
   pool.renderOrder = 4;
   root.add(walls, face, pool);
   root.name = 'front ' + g.id;
-  let has = false;
+  let has = false, attract;
+  // The sealed player cannot give the street its framebuffer. Reuse its
+  // illustrated scene as an attract loop until a real picture is available.
+  // Only visible, nearby faces spend any time painting frames.
+  if (front.boot) {
+    const point = new T.Vector3(), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    face.onBeforeRender = (_, scene, camera) => {
+      if (has || point.setFromMatrixPosition(face.matrixWorld).distanceToSquared(camera.position) > 144) return;
+      const now = performance.now();
+      if (!attract) {
+        const source = document.createElement('canvas'), paint = bootPainter(source, g);
+        const cropped = document.createElement('canvas');
+        cropped.width = Math.round(source.height * S.screen.w / S.screen.h);
+        cropped.height = source.height;
+        const texture = new T.CanvasTexture(cropped);
+        texture.flipY = false;
+        texture.magFilter = T.NearestFilter;
+        const pen = cropped.getContext('2d');
+        attract = { texture, last: -Infinity, draw(now) {
+          paint(now, calm.matches, true);
+          pen.drawImage(source, Math.round((cropped.width-source.width)/2), 0);
+          texture.needsUpdate = true;
+        } };
+      }
+      if (attract.last === -Infinity || (!calm.matches && now - attract.last >= 100)) {
+        attract.draw(now);
+        attract.last = now;
+      }
+      u.map.value = attract.texture;
+      u.uHas.value = 1;
+    };
+  }
   const local = (wx, wz) => [(wx - x) * c - (wz - z) * s, (wx - x) * s + (wz - z) * c],
     back = (a, b) => [x + a * c + b * s, z - a * s + b * c];
   return {
@@ -79,6 +111,7 @@ export function makeFront(T, g, lot, { U, COM, foot = 0, fine = 1, street }) {
     },
     dispose() {
       for (const m of [walls, face, pool]) (m.geometry.dispose(), m.material.dispose());
+      attract?.texture.dispose();
       sign.dispose();
       none.dispose();
     },
