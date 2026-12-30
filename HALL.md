@@ -4,7 +4,7 @@ Keep the hub's neon at the door. Carry your game's shapes and materials into the
 
 Use `way.file` and `hall.js` to shape the scenery. Keep defaults only where they fit. Recolouring a street won't turn it into a meadow.
 
-For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Stalls, small groups and walkers come from separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
+For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Scenes, small objects and moving characters use separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
 
 | Page | What it has |
 |---|---|
@@ -29,7 +29,7 @@ Every field of `hall` is optional. Colours are `[r, g, b]`, linear, 0 to 1: for 
 | `cloth`, `shutter` | lists of colours: up to five for awnings and clothes, two for shutters | from `colour` |
 | `flame`, `room` | fire; the light inside the rooms | warm, with some of `colour` |
 | `green`, `stem`, `leaves` | plants; `leaves`: how much grows, 0 to 1 | .7 |
-| `sky` | `"open"`: a stone gate closes behind the walker. Any other word: none | `"open"` |
+| `sky` | `"open"`: open sky beyond the covered section | `"open"` |
 | `arch`, `roofs` | 1: round arches, less: pointed ones. `false`: no tiles on the houses | 1, `true` |
 | `floor` | `shade`, `tracks`, `worn`, `litter`, `mosaic`, `drains`, each 0 to 1; `litterColours`, `mosaicColours`: two colours each; `half`: our ground ends so many metres from the middle, and nobody walks farther out (you draw water there) | .7 to .8 each |
 | `light` | `cool`, `warm`: the haze far off, away from the sun and towards it; `sun`, `sky`: colour and strength of sunlight and of the light in the shade; `haze`: 0.8 is usual; `exp`: brightness, 1.2 is usual; `time`: 0 day, 1 dusk, 2 night | dusk |
@@ -57,9 +57,9 @@ In the last stretch, 48 m, keep 6 m to each side free, and keep supports at 6.5 
 | `h.gate(f)` | your gate at the far end, seen from afar, opening 5 m to each side. Not the gate home: this one stands in the hall only | 1 |
 | `h.stone(f)` | the counting stone: `f(i, word, mark, side)` | 1 |
 | `h.last(f)` | the last 48 m, which build themselves: `f(length, at)`, `at(x)` = the second at which x is due. Only `h.fly` and `h.hear` in here | 1 |
-| `h.floor(f)`, `h.bay(f)` | another ground; a land of your own in place of the houses | 1 |
+| `h.floor(f)`, `h.bay(f)` | the ground and the scenery on each side | 1 |
 | `h.flock(sits, flies)` | a small group on the ground that flies up before the walker | 1 |
-| `h.fire(f)`, `h.back(f)` | the flame at the stones; what hangs on the wall behind you | 1 |
+| `h.fire(f)`, `h.back(f)` | marker lights and fixed scenery behind you | 1 |
 
 `way.scenes`: a list of ids, if only some of your own scenes should be used. Leave it out otherwise.
 
