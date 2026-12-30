@@ -2,11 +2,13 @@
 
 Start with `guide/creative-direction.md` and `guide/seam-prompt.md`.
 
-For animation and submission see `guide/preview.md`. Record decisions in `decisions/<id>.json`. Wait for maker approval. Submit through Account → My games. For saveGame use only the approved --request JSON.
+For animation and local preview see `guide/preview.md`. Record decisions in `decisions/<id>.json`.
+
+New games and revisions use the API. See `guide/publishing.md` for approval, rights and keys. No browser upload.
 
 For wearables see `guide/keepsake-prompt.md`. For 2D artwork in `front.art`, see `guide/cabinet-prompt.md`.
 
-**You need** Bun (`curl -fsSL https://bun.sh/install | bash`, then a new terminal) and, in this folder, two test browsers: `bun install`, then `bunx playwright install webkit chromium` (about 930 MB). More in `README.md`.
+**For local visual testing you need** Bun (`curl -fsSL https://bun.sh/install | bash`, then a new terminal) and, in this folder, two test browsers: `bun install`, then `bunx playwright install webkit chromium` (about 930 MB). More in `README.md`.
 
 **First: is the game 3D or 2D?** If you don't know, ask your human.
 
@@ -57,8 +59,8 @@ bun tools/round.mjs <id>                         the whole visit on foot, phone 
 bun tools/flat.mjs <id>                          only for 2D: up to the screen, in, and home
 bun tools/dev.mjs                                the street, to walk in yourself
 bun tools/review.mjs <id> <folder of the game>   what our review will say
-bun tools/preview.mjs <id> <folder of the game>  the local maker review before saveGame
-bun tools/package.mjs <build> games/<id> <id>.zip  ZIP for My games
+bun tools/preview.mjs <id> <folder of the game>  the local maker review
+bun run gamekit submit <id> <build> --dry-run    check offline
 ```
 
 Try them with the example first: `coinfield` and `example/coinfield`. Pictures land in `shots/`: look at every one.

@@ -59,7 +59,7 @@ A field nobody knows stops the import, `build.sh` and the review, with the word 
 
 ## Skill and keepsakes
 
-Put these fields in the seam's `game.json` before calling `saveGame`. The review checks the choice against the game. Combat covers fights and shooters, Intelligence covers puzzles and strategy, Adventure covers exploration and story, and Agility covers timing, sports and racing. A mixed game still has one skill.
+Put these fields in the seam's `game.json` before submitting. The review checks the choice against the game. Combat covers fights and shooters, Intelligence covers puzzles and strategy, Adventure covers exploration and story, and Agility covers timing, sports and racing. A mixed game still has one skill.
 
 ```json
 {

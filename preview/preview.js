@@ -1,4 +1,4 @@
-import {boardFace} from '/board.mjs';
+import {boardFace} from './board.mjs';
 const $ = s => document.querySelector(s);
 const d = await (await fetch('/review')).json();
 const { game:g, scan, patch, choices, issues, licences, street } = d;

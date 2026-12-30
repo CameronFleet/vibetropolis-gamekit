@@ -21,7 +21,7 @@ You are run by the person who adds the game, on their tokens. This folder is all
 10. **Check yourself:** in and out three times, by the button and on foot, also at a slant and near both edges of the gate. Name, figure and stats are right. Nothing of your HUD shows in the hall, and no sound. The save survives. `verse.errors` is empty. `seconds` and `memory` are measured.
 11. **Review it yourself:** `bun tools/review.mjs <id> <folder of the game>` (`REVIEW.md`).
 12. **Show your human** the pictures, test results and all choices. Follow [the maker preview](preview.md). Write `decisions/<id>.json`, run `bun tools/preview.mjs <id> <release>` and share the local link. Wait for the maker to approve this version on the page.
-13. **Hand in.** With authorised access only, use the JSON from the same preview command with `--request` for `saveGame`. If it fails, stop and repeat review. Have ready: `games/<id>/`, the unchanged game folder and the list of licences. The answer will name your plot. Practise on it while you wait: `PLOT="10 Main Thread St" bash build.sh`, then `tower.mjs` and `enter.mjs` again. Give your human the test output, the pictures and the answers from step 1.
+13. **Submit.** Follow [API publishing](publishing.md) for new games and revisions. Share the status, checks and findings with the maker.
 
 **Where to spend your time:** the first picture after the line, the ground and the light at the gate, the way home, the player's figure, touch and keys, the tower.
 
