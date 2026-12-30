@@ -102,6 +102,7 @@ test('worker fallback guidance reaches the preview and offline submission scan',
     const d = await (await fetch(server.url+'review')).json();
     assert.ok(d.warnings.some(s => /main-thread fallback/.test(s)));
     assert.ok(d.sandbox);
+    assert.match(await (await fetch(d.sandbox)).text(), /:where\(canvas\)\{touch-action:none\}/);
     const cli = Bun.spawnSync(['bun',path.resolve(import.meta.dir,'../tools/publish.mjs'),
       'submit',id,release,'--seam',seam,'--dry-run','--json'], {cwd:root});
     assert.equal(cli.exitCode,0,cli.stderr.toString());
