@@ -4,6 +4,21 @@ Play the original before choosing a building or cabinet. Compare the first playa
 
 Use the examples to understand the file formats. Choose the design yourself from what you found in the game. A genre label alone tells you very little about how a place should feel.
 
+## Divide the design work
+
+If your tools support subagents and the maker allows them, use a dedicated subagent for each relevant design. Start with the theme. Give the other designers the same short brief, gameplay captures, approved assets and size limits. They can then work independently. A solo designer can follow the same sequence.
+
+| Focus | What to build and check |
+|---|---|
+| Theme | Play the game. Pick a recognisable silhouette, a material, a pattern of movement and a few colours from it. Show where they come from and what to keep secret. |
+| Tower | Design the skyline, sign and entrance together. Render from across the street and at the step. See [Tower](../TOWER.md). |
+| Seam | Own the walk in both directions. Build the transition from the populated neon street to the first playable view. Return the hall drawing, manifest changes and matched walking views. See [Seam](seam-prompt.md). |
+| Cabinet for a flat game | Design the housing, live screen and controls in place of the tower and hall. Check the aisle view and the player's view at the controls. See [Cabinet](cabinet-prompt.md). |
+| Keepsakes | Give each requested model a focused pass. Check its silhouette and fit on moving visitors. See [Keepsakes](keepsake-prompt.md). |
+| Optional game avatar | Use AvatarKit to build the character and rig. Inspect the walk, run, jump and signature move from more than one angle. See [Avatar preview](preview.md#animate-the-game-avatar). |
+
+For each assignment, ask for a working model, local renders and a short account of what changed after viewing them. Give designers separate working copies or have them return just their fields for shared files such as `game.json`. Keep one lead responsible for merging, checking the total budget, testing the whole visit, and showing the maker one coherent preview. Only the person coordinating the work handles publishing credentials and submission.
+
 ## Decide what players discover along the way
 
 - **From across the street**, what would make a returning player recognise the game? Judge the overall shape at that distance. Small details can disappear.

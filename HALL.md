@@ -2,9 +2,11 @@
 
 Keep the hub's neon at the door. Carry your game's shapes and materials into the walk. Test both ways with the labels hidden. The hall grows during loading, so it must work at any length. See `guide/seam-prompt.md`.
 
+GameKit owns the Arcade Street end. Lit shops and ghosts lead players home. Their layout varies by game. The first 24–36 m are reserved for the city. Your scenes and passers join the last shops as the street opens up. Oversized pieces that reach back into the reserved area can be hidden. Check `shots/enter-hub.png` at 12 m.
+
 Use `way.file` and `hall.js` to shape the scenery. Keep defaults only where they fit. Recolouring a street won't turn it into a meadow.
 
-For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Scenes, small objects and moving characters use separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
+Use `h.bay` and `h.floor` for the game end, `h.scene` and `h.small` for the pavement and `h.last` for the final approach.
 
 | Page | What it has |
 |---|---|
@@ -15,7 +17,7 @@ For a different silhouette, start with `h.bay` (the buildings along the sides) a
 
 For a flower-lined approach, set `hall.leaves` to 0.9 or higher and use `hall.cloth` for the petal colours. For more control, see the [garden example](guide/hall-example.md). Pick the planting level for the actual setting.
 
-Let the corridor come alive while the player walks. If your world is assembled, drop its parts from above in sequence with `h.last` and `h.fly`. A block puzzle might stack tiles, a harbour crane might lower crates. In a meadow, let stems grow and petals open. Keep motion beside the path and the exit in sight. See [timed pieces](guide/hall-pieces.md).
+Try Rome Terra’s rhythm. Let furnishings drop from the ceiling in sequence as you approach. Use `h.last` with `h.fly` and a positive vertical offset. The host plays the same motion backwards on the walk home. Watch them lift away and reveal the neon door. Keep the lane clear. See [timed pieces](guide/hall-pieces.md).
 
 ## Colours, light and sound
 
@@ -49,7 +51,7 @@ In the last stretch, 48 m, keep 6 m to each side free, and keep supports at 6.5 
 
 ## The parts of a hall.js
 
-`"way": { "file": "hall.js" }`. One file, `export default h => { ... }`, no imports: it runs in a worker without a page. Each part you call replaces the plain one of the same kind **altogether**. With one scene of your own there are no plain scenes, and yours comes round again and again. Bring enough of a kind, or leave that kind to us.
+`"way": { "file": "hall.js" }`. One file, `export default h => { ... }`, no imports: it runs in a worker without a page. Each call replaces the defaults of its kind on the game side. With one scene of your own there are no plain scenes, and yours comes round again and again. Bring enough of a kind, or leave that kind to us.
 
 | Call | What it is | Bring |
 |---|---|---|

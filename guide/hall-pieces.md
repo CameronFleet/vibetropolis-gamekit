@@ -1,6 +1,6 @@
 # The big pieces of a hall.js
 
-What a hall is made of, each with a small example that goes inside `export default h => { ... }`. The tools in them: `guide/hall-tools.md`. A piece you don't call is ours, in your colours; call one, and none of ours of that kind is left.
+What a hall is made of, each with a small example that goes inside `export default h => { ... }`. See `guide/hall-tools.md` for the tools. Each hook replaces a default on the game side. GameKit keeps the opening stretch of Arcade Street, with its own ghost crowd, shops and neon. Stay inside the drawing limits below so scenery and collision boxes stay clear of the return route. The first small display joins the last shops.
 
 | Call | How often `f` runs | Where `f` draws |
 |---|---|---|
@@ -81,15 +81,20 @@ h.back(() => h.both(s => {
 
 ## The last 48 m
 
-`at(x)` schedules each piece as the player approaches. Finish within 8.5 seconds. The host reserves a metre for a support at each of the following positions. Grow a path light gently from the ground at each position.
+Try lowering furnishings from the ceiling into place, as in Rome Terra. The street stays busy behind you while the game takes shape ahead. With `h.last`, the host runs your sequence forward as you approach and backwards as you walk home. The last objects to land lift away first. Use one timeline for both directions. Reduced motion shows the pieces in their final positions when due.
+
+Give each group a time with `at(x)`. Use a positive height in `from`. Settle the supports, then lower the things they hold. Here the second lamp in each pair lands just after the first. Replace the lamps with objects players will recognise from your game. Finish within 8.5 seconds. Keep each support inside the metre reserved for it. The host reserves 12 m beyond this stretch for the gate.
 
 ```js
 h.last((length, at) => {
-  for (let x = .4; x <= length + 1; x += 6) h.both(s => {
-    const z = s * 6.5;
-    h.fly({ at: [x, 0, z], from: [0, 0, 0], size: [1, .01, 1], t: at(x), dur: .6 }, () => {
+  for (let x = .4; x < length; x += 6) h.both(s => {
+    const z = s * 6.5, t = at(x) + (s > 0 ? .14 : 0);
+    h.fly({ at: [x, 0, z], from: [0, 6, 0], t, dur: .85 }, () => {
       h.box(4, h.kit.wood, .4, 1, .4, x, .5, z);
-      h.box(5, h.colour, .45, .12, .45, x, 1.06, z);
+    });
+    h.fly({ at: [x, 1, z], from: [0, 7, 0], t: t + .45, dur: .9 }, () => {
+      h.box(5, h.colour, .45, .45, .45, x, 1.225, z);
+      h.box(4, h.kit.bronze, .55, .08, .55, x, 1.49, z);
     });
   });
 });
@@ -101,7 +106,7 @@ For a building game or a world made of falling blocks, let players watch a struc
 
 ```js
 h.last((length, at) => {
-  for (let x = .4; x <= length + 1; x += 6) h.both(side => {
+  for (let x = .4; x < length; x += 6) h.both(side => {
     const z = side * 6.5;
     for (let layer = 0; layer < 3; layer++) {
       const y = .4 + layer * .8;
@@ -114,4 +119,4 @@ h.last((length, at) => {
 });
 ```
 
-Keep the landing zone outside the walking lane. Check the full animation from both directions. When the route needs to feel calm, try opening flowers or lights that come on one at a time instead.
+Keep the full flight outside the walking lane, including the camera’s path. Walk in slowly, turn partway and walk all the way back. Watch for hovering props and sudden cuts. A garden can open its flowers in the same sequence.

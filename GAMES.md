@@ -1,6 +1,6 @@
 # Add a game to Vibetropolis
 
-Start with `guide/creative-direction.md` and `guide/seam-prompt.md`.
+Start with `guide/creative-direction.md` and `guide/seam-prompt.md`. When available and allowed, use dedicated design subagents for the theme and each model.
 
 For animation and local preview see `guide/preview.md`. Record decisions in `decisions/<id>.json`.
 
@@ -8,7 +8,7 @@ New games and revisions use the API. See `guide/publishing.md` for approval, rig
 
 For wearables see `guide/keepsake-prompt.md`. For 2D artwork in `front.art`, see `guide/cabinet-prompt.md`.
 
-**For local visual testing you need** Bun (`curl -fsSL https://bun.sh/install | bash`, then a new terminal) and, in this folder, two test browsers: `bun install`, then `bunx playwright install webkit chromium` (about 930 MB). More in `README.md`.
+**Local testing** needs [Bun](https://bun.sh) and two browsers. See `README.md`, then run `bun install` and `bunx playwright install webkit chromium` (about 930 MB).
 
 **First: is the game 3D or 2D?** If you don't know, ask your human.
 

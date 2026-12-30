@@ -23,7 +23,7 @@ It walks through your tower's door and the hall into your game, waits a moment, 
 | `out walk ...` | The player is back in the hall |
 | `never ready` | The game never called `verse.join`. See `shots/enter-stuck.png` and the errors |
 
-The pictures, `shots/enter-...png`: `door`, your tower's door; `hall`, just behind it; `before20` to `before2.5`, the hall turning into your game (the horizon and the ground have to meet); `in0` to `in2`, the camera gliding to your own and your HUD coming in; `out0` and `out1`, back in the hall, nothing of your HUD left.
+The pictures, `shots/enter-...png`: `door`, your tower's door; `hall`, just behind it; `hub`, 12 m along the neon street; `before20` to `before2.5`, the hall turning into your game (the horizon and the ground have to meet); `in0` to `in2`, the camera gliding to your own and your HUD coming in; `out0` and `out1`, back in the hall, nothing of your HUD left.
 
 ## `round.mjs`: the whole visit on foot
 
