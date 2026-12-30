@@ -4,7 +4,7 @@
 
 By default the kit keeps sound silent until `enter` and after `leave`.
 
-A two-way tower can offer `hallMusic()` on the object passed to `verse.join`. The host calls it repeatedly while the player approaches and walks back, including a short silent lead-in. Prepare or update the score only. Reuse the same Web Audio mixer during play and on return. Keep effects and raw media silent during these calls. Never start gameplay, save or award progress here. The host fades the mixer from halfway through the seam to the entrance and reverses it if the player turns back.
+A two-way tower can offer `hallMusic()` on the object passed to `verse.join`. The host calls it repeatedly while the player approaches and walks back, including a silent lead-in. Prepare or update the score only. Reuse the same Web Audio mixer during play and on return. Keep effects and raw media silent during these calls. Never start gameplay, save or award progress here. The host fades the mixer from halfway to three quarters of the way through the actual hall and reverses it if the player turns back.
 
 Start your mixer in `enter` even if the player has never tapped inside your game. Walking in can carry a gesture from the street. If the browser requires another gesture, the kit retries on the next touch.
 
