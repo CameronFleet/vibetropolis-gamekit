@@ -9,15 +9,14 @@ You are run by the person who adds the game, on their tokens. This folder is all
    - Which stats may other games show?
    - Does it have ads, purchases, chat, accounts, servers (which addresses), data collection, or anything not for children?
    - How many tokens may I spend?
-2. **Walk into the example:** the commands on the first page with `coinfield`. Then you know that the tools work here and what good pictures look like.
-3. **Read the game.** Find the render call and the passes after it, the camera, the player, the lights, the start screen, the HUD and its first words, saves, sound, timers, addresses and network calls. Compare with `guide/technology.md`.
+2. **Walk into the example:** the commands on the first page with `coinfield`. Then you know that the tools work here and how to capture the walk. Coin Field shows the file formats.
+3. **Play and read the game.** Follow [Design from the game](creative-direction.md) before choosing the entrance. Find the render call and the passes after it, the camera, the player, the lights, the start screen, the HUD and its first words, saves, sound, timers, addresses and network calls. Compare with `guide/technology.md`.
    Use [the seam design prompt](seam-prompt.md) to choose references from gameplay for the tower, hall and doorway or cabinet. Compare the result with those references in preview.
-
 4. **Choose the mouth and the gate** (`guide/both-ways.md`, `guide/gate-home.md`). Stand there in the game itself and look both ways.
 5. **Write** `game.json`, `patch.json`, `seam.json` and `adapter.js`, starting from copies of `games/coinfield/`. Change as little as possible. Take Coin Field's `tower` out of your copy, or your tower is its twin.
 6. **Take it in:** `bun tools/game.mjs <id> <folder of the game>`, then `bash build.sh`. Changed only `adapter.js`, `hall.js` or `game.json`? `bash build.sh` is enough: it goes by the same rules. `STOP` and `CAREFUL` say in a sentence what to do. Put a `CAREFUL` right even if all goes well here.
 7. **Walk in:** `bun tools/enter.mjs <id>`. Look at every picture, then walk in yourself: `bun tools/dev.mjs` prints an address.
-8. **Tower and hall:** `TOWER.md`, then `bun tools/tower.mjs <id>`. `HALL.md`, then walk through your hall.
+8. **Tower and hall:** `TOWER.md`, then `bun tools/tower.mjs <id>`. Follow `SEAMS.md` steps 3–4 and `HALL.md`. Walk both ways. Could someone guess what lies ahead without reading the sign?
 9. **The whole visit:** `bun tools/round.mjs <id>`: in, home on foot, in again, home by the button, in both sizes and browsers. A test of your own for what only your game has: `TESTING.md`.
 10. **Check yourself:** in and out three times, by the button and on foot, also at a slant and near both edges of the gate. Name, figure and stats are right. Nothing of your HUD shows in the hall, and no sound. The save survives. `verse.errors` is empty. `seconds` and `memory` are measured.
 11. **Review it yourself:** `bun tools/review.mjs <id> <folder of the game>` (`REVIEW.md`).

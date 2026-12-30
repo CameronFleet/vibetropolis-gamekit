@@ -1,6 +1,6 @@
 # The gate home
 
-Seen from inside your game, the way home is a gate, a door or a tunnel of your game with the hall behind it. Without one it is a bare opening up to the sky, and the import says so. Use a gate your game already has, or build one that fits.
+Seen from inside your game, the way home is a gate, a door or a tunnel of your game with the hall behind it. Without one it is a bare opening up to the sky, and the import says so. Look at how the game frames a view and signals a route. Use an existing opening or design one that belongs here, seen from either side. The dimensions below define the clear passage. The surrounding structure, finish and lighting are yours. The sample numbers illustrate the geometry.
 
 ```json
 "mouths": [{ "id": "street", "side": "south", "x": 0, "z": 0, "yaw": 0, "width": 14, "gate": { "width": 11, "spring": 5, "height": 8, "depth": 2 } }]
@@ -12,7 +12,7 @@ The street shows exactly in the shape these four numbers name, and nowhere else.
 |---|---|---|
 | `width` | Clear width between the piers | 10 to 16, and not more than the mouth's `width` |
 | `spring` | The sides go straight up to here | 0 or more. `spring` = `height` is a flat lintel |
-| `height` | Top of the opening, in its middle. Between `spring` and `height` it is a piece of a circle | At least 4; 6 to 10 looks right. At most half the width above `spring`, which is half a circle |
+| `height` | Top of the opening, in its middle. Between `spring` and `height` it is a piece of a circle | At least 4 m. The rise above `spring` can be 0 to half the width |
 | `depth` | How thick your gate is, along the way | At least 1 |
 
 - **The middle of the gate is the mouth's `x`, `z`:** half the depth lies on each side of it, and `yaw` goes straight through.
@@ -60,7 +60,7 @@ An answer of your adapter, optional.
 
 If your gate always stands open, you need `home` only for the map; without one, leave it out.
 
-## An arch in three.js
+## A flat or curved opening in three.js
 
 A wall with the opening cut out, exactly as `game.json` says. `verse.mouth` is your entry there.
 
@@ -69,11 +69,11 @@ const { x, z, yaw, gate: { width, spring, height, depth } } = verse.mouth, w = w
 const s = new THREE.Shape(); s.moveTo(-side, -1); s.lineTo(-w, -1); s.lineTo(-w, spring);   // 1 m into the ground
 if (h > 0) { const r = (w * w + h * h) / (2 * h), y = height - r, a = Math.atan2(spring - y, w); s.absarc(0, y, r, Math.PI - a, a, true); } else s.lineTo(w, height);
 s.lineTo(w, -1); s.lineTo(side, -1); s.lineTo(side, top); s.lineTo(-side, top);
-const gate = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 24 }).translate(0, 0, -depth / 2), new THREE.MeshLambertMaterial({ color: 0xd8b36a }));
+const gate = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 24 }).translate(0, 0, -depth / 2), new THREE.MeshLambertMaterial({ color: 0x888888 }));
 gate.position.set(x, groundAt(x, z), z); gate.rotation.y = yaw; scene.add(gate);   // groundAt: your own
 ```
 
-Then dress it in your game's style, without making the opening smaller.
+The plain material above shows the cutout. Match the surrounding world at player scale and keep the opening clear.
 
 ## Check it
 

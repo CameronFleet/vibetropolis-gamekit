@@ -2,6 +2,10 @@
 
 An instruction to add a game starts the integration. **Stop before saveGame.** Whether the agent came from MCP, the website or GitHub, show the maker the local preview and explain every choice. Only the maker can approve it. Never simulate approval, edit a receipt or treat an earlier conversation as approval of new files.
 
+## Review the design
+
+Compare the entrance, the approach to play and the original game as described in [Design from the game](creative-direction.md). Show the maker what a player sees from a distance and up close. Check the board and any keepsakes alongside the game. Explain what the design draws from the game and where a fixed dimension affected it.
+
 ## Record the decisions
 
 Create `decisions/<id>.json` in the kit, outside the seam and the release. This is a local companion to the actual manifest, patches, adapter and scan. The page can render without it while you work. Before hand-in, add the reasons for your choices, assumptions, outstanding issues and credits. For a flat game use `Cabinet` in place of `Tower`. Additional headings appear under **Integration & files**.
@@ -11,8 +15,8 @@ Create `decisions/<id>.json` in the kit, outside the seam and the release. This 
   "choices": {
     "Game": "Exploration earns Adventure. The best score persists between visits.",
     "Tower": "The ring on the roof echoes the coins players collect.",
-    "Seam": "The south field has level ground and a clear return path.",
-    "Keepsakes": "The 25 VTBIT cap picks up the colour of the coins.",
+    "Seam": "The hall opens onto the south field so players can spot the first coins and see their way back.",
+    "Keepsakes": "The round button on the 25 VTBIT field cap echoes a coin.",
     "Data and controls": "The adapter shares coin count and play time. Keys and touch both work.",
     "Content": "No ads, purchases, chat or outside servers."
   },

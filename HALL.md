@@ -1,15 +1,12 @@
 # The hall in your tower
 
-Behind your tower's door lies a hall: neon city at the door, your game's place 60 m further in. The player walks through it while your game loads. It is as long as your loading takes, and at its end the picture turns into your running game.
+**What would you walk through to reach the first playable space?** Start at the game's entrance at player height. Look back towards the city and imagine what belongs just outside. The hall grows while the game loads, so design a transition that works at any length.
 
-Design a gradual transition. Keep the city pavement and light near the street, pair them with game props and materials halfway along, then match the first playable view near the gate. Check the same progression in reverse. See `guide/seam-prompt.md`.
+Keep the hub's neon at the tower door. As you walk, what changes first? What tells you that you've reached the game's world? Let the game's architecture, mood and scale guide the transition. Check the walk in reverse too. See `guide/seam-prompt.md`.
 
-**You get a whole hall for nothing:** arcades, stalls, trees, 16 sorts of passers-by, a gate, stones that count 5 to 1, and a last stretch that builds itself, all in your `colour`. Make it yours in this order, and stop wherever it is good enough:
+The default is a busy street with arches, stalls and passers-by. Recolouring keeps those shapes. If they fit, tune light, surfaces and sound in `game.json`. If they suggest the wrong place, use `way.file` and `hall.js` to replace the parts that give that impression. Custom code needs extended review.
 
-1. **Colours** (do this): `hall` in `game.json`, ten minutes.
-2. **Words**: `way.word` and `way.marks` on the stones.
-3. **Your own things**: `way.file`, a `hall.js` next to `game.json`: people, stalls and a gate of your game's world.
-4. **Another place altogether**: a ground, a land beside the way without houses, birds that fly up: `h.floor`, `h.bay`, `h.flock` in `guide/hall-pieces.md`.
+For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Stalls, small groups and walkers come from separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
 
 | Page | What it has |
 |---|---|
@@ -17,8 +14,6 @@ Design a gradual transition. Keep the city pavement and light near the street, p
 | `guide/hall-pieces.md` | the big pieces, each with an example to copy |
 | `guide/hall-style.md` | every field of `style`, short and long form |
 | `guide/hall-example.md` | a small hall: 16 scenes and a gate |
-
-The practice street has your hall as players will see it, your `hall.js` included: "Look at it", below.
 
 ## Colours, light and sound
 
@@ -42,13 +37,13 @@ Every field of `hall` is optional. Colours are `[r, g, b]`, linear, 0 to 1: for 
 
 **`style`** in `game.json` is the place your hall stands in: `stone` (the walls of the houses **and the ground**), `top` (roofs), `lamp`, `plants`, and `time`, from which all light follows. The same kind of colours, all optional: `"style": { "stone": [0.33, 0.24, 0.25], "top": [0.45, 0.36, 0.3], "time": 0.6 }`. A ground of another colour than the houses, or patterned walls: the long form in `guide/hall-style.md`. `hall.light` and `hall.sound` win over it. For another time of day set `style.time`: sun, sky and shade follow from it, from `light.time` alone they don't. Take the hour your game begins in: at the end both skies stand side by side.
 
-**Words:** `"way": { "word": "MEADOW", "marks": ["V", "IV", "III", "II", "I"] }`. `word`: at most 12 letters are used, without it your game's name. `marks`: at most 9, farthest first, without them 5 to 1. Letters A to Z and digits; accents are dropped.
+**Words:** `"way": { "word": "MEADOW", "marks": ["5", "4", "3", "2", "1"] }`. `word`: at most 12 letters are used, without it your game's name. `marks`: at most 9, farthest first, without them 5 to 1. Letters A to Z and digits; accents are dropped.
 
 ## How the hall is laid out
 
 `x` runs along the way (towards your game), `y` is up with 0 on the floor, `z` across, in metres. The middle 3.6 m to each side stay free; walls stand at 9 m. **You draw each thing once, round x = 0. We place it.** The way is as long as your loading takes, so never promise a distance. The stones come up when that much of your game is really there (`verse.progress`).
 
-In the last stretch, 48 m, keep 6 m to each side free, and put your columns at 6.5 m: the camera needs the room. If your mouth has a `gate` (`guide/gate-home.md`), the last 12 m before the line are ours: a wall with the same arch, in your `stone`, and a passage behind it. So whoever walks up already sees two arches in one line, ours and your game's, and the `h.gate` of the hall behind them. Put no arch or sign across the way there yourself: flags or lamps at the sides leave one clear goal.
+In the last stretch, 48 m, keep 6 m to each side free, and keep supports at 6.5 m or farther out: the camera needs the room. If your mouth has a `gate` (`guide/gate-home.md`), the last 12 m before the line are ours: a wall with the same arch, in your `stone`, and a passage behind it. So whoever walks up already sees two arches in one line, ours and your game's, and the `h.gate` of the hall behind them. Put no arch or sign across the way there yourself: flags or lamps at the sides leave one clear goal.
 
 ## The parts of a hall.js
 
@@ -91,7 +86,7 @@ After every change `bash build.sh`; `bun tools/dev.mjs` does it by itself. Then:
 - **Walk through it yourself:** `bun tools/dev.mjs`, and add `?slow=40` to the address it prints. Then your game takes 40 s to load, and you see the hall at length: a hall with too little in it shows now. `W` or the up side of the left thumb walks, the arrow keys look round.
 - In the page's console, `__tv.hall.room.kb` says how many KB your hall takes, `.tris` how many triangles, `.ms` how long it was built.
 
-Good is: always two living things ahead, one of them out on the way; nobody comes twice within 40 s; 3 m free; nobody gets stuck.
+Hide the title. Can you tell where you're heading before the game appears? Look back for the neon city. Check for obvious repeats and blocked paths. A quiet place can stay quiet.
 
 | You see | Do this |
 |---|---|
@@ -99,4 +94,4 @@ Good is: always two living things ahead, one of them out on the way; nobody come
 | Somebody gets stuck, or the way is narrow | something reaches into the middle 3.6 m, or a box you return is larger than what stands there |
 | A floating jar, a roof without posts | no test finds these. Look at every scene once from near |
 
-A person reads all of `hall.js` before it goes in, because it runs in the street's page. Use only names, signs and pictures of your own.
+Use only names, signs and pictures of your own.

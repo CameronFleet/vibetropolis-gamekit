@@ -1,8 +1,8 @@
 # The way in and out, step by step
 
-A checklist of the seam: the stretch where the street turns into your game while one walks, and back. Nothing fades and nothing is cut. You make the game's half; the tower's door, the hall and the change of the picture are ours. After an update we name these steps by number when a new version of your game needs some of them again. How each thing works stands on the page named.
+A checklist of the seam: the stretch where the street turns into your game while one walks, and back. Nothing fades and nothing is cut. GameKit handles the crossing and builds the hall as you walk. You design the approach and the game's side of the entrance. After an update we name these steps by number when a new version of your game needs some of them again. How each thing works stands on the page named.
 
-The seam gradually joins two art styles and two worlds. Walk from a familiar Vibetropolis street through a hall where the worlds overlap, then into the game. On the way home the city should come back into view just as gradually. Start with [the seam design prompt](guide/seam-prompt.md). For example, in a cut-paper bedroom game a leaning stack of books could form the tower. A huge paper bear grips the spine, a clock frames the door and the hall picks up the same amber light and blue shadows. The player meets the same clock at toy scale inside and uses it to find the way back. Choose your own game's landmarks.
+The seam gradually joins two art styles and two worlds. Walk from a familiar Vibetropolis street through a hall where the worlds overlap, then into the game. On the way home the city should come back into view just as gradually. Start with [the seam design prompt](guide/seam-prompt.md).
 
 ## The gate home
 
@@ -14,13 +14,15 @@ The gate, door or tunnel of your game in which the way home stands, `gate` of yo
 `guide/both-ways.md`, `guide/gate-home.md`. **Output:** `mouths` in `game.json`. **Check:** walk from the start to the mouth and 3 m beyond it in the game itself, and look both ways. **Fails when:** the ground is on a slope or steps, a crowd or a cart blocks it, an invisible wall stands there, or a later chapter closes it.
 
 ### 2. The tower
-`TOWER.md`. **Output:** `tower` in `game.json`. **Check:** `bun tools/tower.mjs <id>`: is the name easy to read, would you know it among the others, also from afar? The place in the city is given to you.
+`TOWER.md`. **Output:** `tower` in `game.json`. **Check:** `bun tools/tower.mjs <id>`: is the name easy to read? What connects the silhouette, sign and door to this game? The place in the city is given to you.
 
-### 3. What the hall shows
-Look at your game round the mouth, by day and from walking height. What does one pass there? List the ten things that say "this is your game": ground, walls, lamps, plants, cloth, people, sounds. They become your hall's colours, and its scenes if you draw your own. **Fails when:** the hall promises a place that your game's first picture isn't.
+### 3. Design the walk
+Study the first playable view at the actual starting time of day. What tells you where you are and what you might do here? Decide how the neon hub gives way to that view. Think about how the space opens or closes around the player, what moves and what you hear. Keep the walking and camera clearances in `HALL.md`. For a rectangular doorway, set `spring` equal to `height` in the mouth's `gate`.
 
-### 4. Colours and light
-`HALL.md`. **Output:** `colour`, `hall` and `style` in `game.json`. Ground, sun, haze and time of day at the hall's end match your game at the mouth. **Check:** `shots/enter-before2.5.png`: do both grounds and both skies look like one place?
+### 4. Build and check the transition
+Use `colour`, `hall` and `style` in `game.json` for surfaces, light and sound. If the default architecture or activity clashes with the game, see `HALL.md` for custom `hall.js` pieces and extended review. Each untouched kind keeps its defaults. Check the surroundings and passers-by as well as the gate.
+
+Compare `shots/enter-door.png`, `enter-hall.png`, `enter-before20.png` and `enter-before2.5.png` with the first playable view. Does the city give way to the right place before you cross? If the approach promises a different experience, revisit the shapes and activity. Check that the ground and light meet at the line and that the return journey leads naturally back to the hub.
 
 ### 5. Picture and depth
 `guide/camera.md`, `guide/post-processing.md`. **Output:** `lens` and `unlens` round the render call, in `patch.json`. **Check:** `shots/enter-before20.png` to `enter-before2.5.png`: the horizon and the ground meet, no black edges. **Fails when:** the picture is black (drawn after an `await`), or the game stops drawing behind its title page while `verse.view` is set.

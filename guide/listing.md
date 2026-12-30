@@ -26,7 +26,7 @@ Match capacity is 2–100 in 3D and 2–8 in 2D. Preserve existing share or turn
 
 ## Design the board
 
-Every build gets a board. Without a listing, GameKit uses a stable design based on the game ID. Inspect the board under **Game & controls** in the local maker preview. The hosted street adds the frame, keyboard or touch instructions and a clickable sign that opens your game details. No custom JavaScript or click handler is needed. A 2D game gets a cabinet plaque instead.
+Every build gets a board. Without a listing, GameKit uses a stable design based on the game ID. Compare the board under **Game & controls** with a playable scene. Would the symbol and styling lead a player to expect this experience? Keep the automatic design if it fits. Otherwise use the listing editor to bring it closer to the game. Check that the title and controls stay readable. The hosted street adds the frame, keyboard or touch instructions and a clickable sign that opens your game details. No custom JavaScript or click handler is needed. A 2D game gets a cabinet plaque instead.
 
 
 1. Load the manifest in the listing editor. Choose one genre, up to three supporting tags and a typical session length. Describe tested controls, saves and accessibility.
