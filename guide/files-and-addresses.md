@@ -38,7 +38,7 @@ A game that needs packages or a bundler is built by you, before the import. We t
 
 ## Addresses
 
-The page is put into a frame of the street's page, so **every address the page or a script gives as text starts at the street, not at your folder**. Put `{{base}}` in front of each: `src` and `href` in `index.html`, the import map, and in scripts `fetch('level.json')`, `loader.load('tree.webp')`, `new Worker('w.js')`, `img.src = 'a.png'`.
+The page is put into a frame of the street's page, so **every address the page or a script gives as text starts at the street, not at your folder**. Put `{{base}}` in front of each: `src` and `href` in `index.html`, the import map, and in scripts `fetch('level.json')`, `loader.load('tree.webp')`, `img.src = 'a.png'`.
 
 These stay as they are: `import './b.js'` inside a `.js` file, `new URL('a.png', import.meta.url)`, and `url()` in a `.css` file. A `<base>` tag is refused.
 

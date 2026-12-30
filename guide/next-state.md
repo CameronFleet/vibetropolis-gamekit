@@ -68,7 +68,7 @@ So the save is the truth about the game, and the passport is only the last repor
 
 ## Isolation
 
-Today a game's frame has the street's origin, so it can reach the street's page and storage. That is fine only for games we trust. Strangers' games will get a sandboxed frame, where only messages pass. An arcade cabinet in the street already runs one game that way. So everything here is plain data, except:
+The practice street can share an origin with the game. Hosted community games and the local **Sandbox** preview run in opaque frames. Only messages cross that boundary. The table describes how the hosts handle the differences.
 
 | Member | Why it can't cross | Then |
 |---|---|---|

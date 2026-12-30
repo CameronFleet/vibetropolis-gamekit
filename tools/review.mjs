@@ -197,7 +197,10 @@ export function scanJS(src, file, say, { base = 1, what = '' } = {}) {
     if (w === 'fetch' || w === 'Request' && p === 'new') { if (p === 'typeof') continue; if (q !== '(') { if (!/^(?:&&|===?|!==?)$/.test(q || '')) F(i, 'network', 'person', 'hands fetch on under another name'); continue; } loads(i, i + 2, 'network', 'fetch'); const body = T.slice(i + 2, T[i + 1].close ?? i + 2); if (body.some((t, j) => (t.v === 'body' || t.v === 'method' && !/^(?:HEAD|GET)$/i.test(body[j + 2]?.v)) && body[j + 1]?.v === ':')) F(i, 'network', 'person', 'sends data with fetch'); continue; }
     if (w === 'eval' || w === 'Function' && (p === 'new' || q === '(')) { F(i, 'code-from-text', 'block', `${w === 'eval' ? 'eval' : 'new Function'}: runs text as code`); continue; }
     if (/^set(?:Timeout|Interval)$/.test(w) && q === '(' && (T[i + 2]?.t === 'str' || T[i + 2]?.t === 'tpl')) { F(i, 'code-from-text', 'block', 'a timer that runs text as code'); continue; }
-    if (w === 'import' && q === '(') { loads(i, i + 2, 'code-from-text', 'import()'); continue; } if (w === 'importScripts') { loads(i, i + 2, 'code-from-text', 'importScripts'); continue; } if (w === 'Worker' && p === 'new') { loads(i, i + 2, 'worker', 'a worker'); continue; }
+    if (w === 'import' && q === '(') { loads(i, i + 2, 'code-from-text', 'import()'); continue; } if (w === 'importScripts') { loads(i, i + 2, 'code-from-text', 'importScripts'); continue; } if (w === 'Worker' && (p === 'new' || onWindow && q === '(')) {
+      loads(i, i + 2, 'worker', 'Hosted games cannot start Web Workers. Use a main-thread fallback. Worker source');
+      continue;
+    }
     if (/^(?:local|session)Storage$/.test(w)) {
       const m = at(i + 2); if (p === 'typeof') continue; if (!/^\??\.$/.test(q || '')) { F(i, 'storage', 'person', `${w} as a whole: every game of this address shares it`); continue; } if (/^(?:clear|key|length)$/.test(m)) { F(i, 'storage', 'block', `${w}.${m} reaches what other games and the world have saved`); continue; }
       const direct = !/^(?:get|set|remove)Item$/.test(m), a = T[i + 4], key = direct ? m : a?.t === 'str' || a?.t === 'tpl' && a.last ? unescape(a.v) : consts.get(a?.v), plus = !direct && at(i + 5) === '+';

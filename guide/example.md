@@ -30,7 +30,9 @@ For the game in `guide/example-game.md`. These files lie in `games/coinfield/`; 
   "changes": [
     { "file": "index.html", "find": "\"./three.module.js\"", "put": "\"./{{base}}three.module.js\"", "why": "the page is put into a frame of the street's page, so its addresses start there" },
     { "file": "index.html", "find": "src=\"game.js\"", "put": "src=\"{{base}}game.js\"", "why": "the same. Imports inside .js files stay as they are" },
-    { "file": "game.js", "find": "'coins'", "put": "'coinfield.coins'", "times": 2, "why": "storage is shared" },
+    { "file": "game.js", "find": "localStorage.getItem('coins')", "put": "(await verse.load())?.data?.coins", "why": "the hosted frame cannot read browser storage" },
+    { "file": "game.js", "find": "localStorage.setItem('coins', state.coins)", "put": "verse.save({ coins: state.coins }).catch(e => console.warn('Coin Field save', e.code))", "why": "keep the coin count in the player save" },
+    { "file": "game.js", "find": "keys.ArrowUp = Math.max(0, y)", "put": "keys.ArrowUp = y", "why": "support walking back out with the stick" },
     { "file": "game.js", "find": "Math.min(.05, (t - last) / 1000)", "put": "Math.max(0, Math.min(.05, (t - last) / 1000))", "why": "a step is never below 0" },
     { "file": "game.js", "find": "  renderer.render(scene, camera);", "put": "  verse.lens(camera, [hero]); renderer.render(scene, camera); verse.unlens();" },
     { "file": "game.js", "find": "\nrequestAnimationFrame(frame);", "put": "\nverse.inside = { THREE, scene, hero, push, state, save };\nrequestAnimationFrame(frame);" }

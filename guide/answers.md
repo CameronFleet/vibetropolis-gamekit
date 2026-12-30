@@ -15,4 +15,4 @@ The object you hand to `join`. `anchor`, `enter`, `leave` and `stats` have to be
 | `pause(on)` | Works | The page is hidden, or back |
 | `leave()` | Works | They go. Returns the report |
 | `stats()` | Works | The report as of now |
-| `close()` | Works | The frame goes for good. Save, then free what you hold: graphics objects, workers, sound, large arrays. A phone gives a closed page's memory back late, and the next game needs it |
+| `close()` | Works | The frame goes for good. Save, then free what you hold: graphics objects, sound, large arrays. A phone gives a closed page's memory back late, and the next game needs it |

@@ -89,7 +89,7 @@ A mouth's `kind` says who decides where it is:
 
 - **The seed belongs in the game's save**, with the version of the generator and the mouth's place. Then the way home and its pin are where they were. A new seed (new run, death in a roguelike) rebuilds the patch unchanged.
 - **The edge:** the generator blends its ground into the patch over some metres, so that height and width fit the mouth.
-- **Loading:** first the patch and what can be seen from it, then `join`. `progress` runs up to that point, not to the end of the generating. The rest goes on in a worker: a held game gets no pictures, so work inside `requestAnimationFrame` stands still.
+- **Loading:** first the patch and what can be seen from it, then `join`. `progress` runs up to that point, not to the end of the generating. Hosted games cannot start workers. Schedule the remaining generation in small steps during play. A held game can go without pictures, so finish the essential work before `join`.
 - **Floating origin and chunks:** `anchor`, `mouth` and `where` answer in the coordinates the camera uses at that moment. Don't shift the origin while `verse.view` is set. The patch stays loaded, or is back before it comes into view.
 
 Where this doesn't hold:

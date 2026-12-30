@@ -1,10 +1,13 @@
+import {sandboxHost} from './sandbox.js';
 import {boardFace} from './board.mjs';
 const $ = s => document.querySelector(s);
 const d = await (await fetch('/review')).json();
 const { game:g, scan, patch, choices, issues, licences, street } = d;
 const flat = g.view === '2d', building = flat ? 'Cabinet' : 'Tower';
 const items = g.keepsakes || [], controls = g.controls || [];
-const blocked = scan.verdict === 'blocked', frame = $('iframe');
+const blocked = scan.verdict === 'blocked';
+let frame = $('iframe');
+const practice = frame.cloneNode(false);
 const add = (parent, tag, text) => {
   const el = document.createElement(tag);
   if (text != null) el.textContent = text;
@@ -126,14 +129,23 @@ function clothes() {
   }
   add(bar,'button',worn.size ? 'Clear' : 'Try set').onclick = () => { if (worn.size) worn.clear(); else outfit(); update(); };
 }
-const tabs = [['tower',building,exterior],['seam','Seam',seam],['game','Game',general],['fit','Keepsakes',rack]];
+const isolated = group('Sandbox diagnostics');
+add(isolated,'p','Direct play uses an isolated frame. Try the controls and menus, then reopen to check saved progress. Refresh this page to clear the temporary save.');
+const sandbox = sandboxHost(isolated, $('#loading'), $('#hint'));
+const tabs = [['tower',building,exterior],['seam','Seam',seam],['game','Game',general],['sandbox','Sandbox',isolated],['fit','Keepsakes',rack]];
 function view(next,row) {
   show(row);
   const resume = mode === 'seam' && next === 'game' && state === 'threshold';
+  if (mode === 'sandbox' || next === 'sandbox') {
+    sandbox.stop();
+    const fresh = next === 'sandbox' ? document.createElement('iframe') : practice.cloneNode(false);
+    frame.replaceWith(fresh);
+    frame = fresh;
+  }
   mode = next;
   const walk = mode === 'seam' || mode === 'game';
   for (const btn of $('nav').children) btn.setAttribute('aria-pressed',btn.dataset.mode === (mode === 'door' ? 'tower' : mode));
-  $('#minus').hidden = $('#plus').hidden = walk;
+  $('#minus').hidden = $('#plus').hidden = walk || mode === 'sandbox';
   $('#hint').textContent = walk ? 'Walking in… Click inside to take control.' :
     mode === 'fit' ? 'Drag to turn · Prices in VTBITs' : 'Drag to rotate · One practice block';
   const action = $('#action');
@@ -141,6 +153,14 @@ function view(next,row) {
   action.textContent = walk ? 'Replay' : mode === 'door' ? 'Full tower' : 'Street level';
   action.onclick = () => view(walk ? mode : mode === 'door' ? 'tower' : 'door',row);
   clothes();
+  if (mode === 'sandbox') {
+    clearTimeout(timer);
+    action.hidden = false;
+    action.textContent = 'Reopen';
+    action.onclick = () => view(mode,row);
+    sandbox.play(frame,d.sandbox,flat);
+    return;
+  }
   if (resume) { state = ''; send({enter:true}); frame.focus(); return; }
   state = '';
   $('#loading').hidden = false;
@@ -151,7 +171,7 @@ function view(next,row) {
   frame.src = street+'/?preview='+mode+'&at='+at.join(',');
 }
 addEventListener('message',e => {
-  if (e.origin !== street || e.source !== frame.contentWindow || !e.data?.preview) return;
+  if (mode === 'sandbox' || e.origin !== street || e.source !== frame.contentWindow || !e.data?.preview) return;
   state = e.data.preview;
   clearTimeout(timer);
   $('#loading').hidden = true;
@@ -178,7 +198,7 @@ if (blocked) {
   $('.float').hidden = $('#action').hidden = $('#review').hidden = true;
 } else {
   for (const [key,label,row] of tabs) {
-    if (key === 'fit' && !items.length) continue;
+    if (key === 'fit' && !items.length || key === 'sandbox' && !d.sandbox) continue;
     const btn = add($('nav'),'button',label);
     btn.dataset.mode = key;
     btn.onclick = () => view(key,row);

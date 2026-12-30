@@ -1,5 +1,6 @@
 import { picture, png } from '@threejsverse/avatarkit/picture';
 import * as zlib from 'node:zlib';
+import { sandbox } from './sandbox.mjs';
 import { listingFor } from './listed.mjs';
 // Local maker review. The street never shares the approval page's origin.
 if (import.meta.main) await import('./say.mjs');
@@ -78,11 +79,18 @@ export async function preview(id, folder, root = process.cwd()) {
   const local = { hostname: '127.0.0.1', port: 0 };
   const deny = () => new Response('Unavailable', { status: 403 });
   const serve = (file, policy) => new Response(file, { headers: {
-    'Content-Security-Policy': policy, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    'Content-Security-Policy': policy, 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   for (const f of ['index.html','app.js','hall-worker.js','display.woff2','tex/mos.webp','tex/ground.webp','tex/relief.webp'])
     assets.set('/' + f, Bun.file(path.join(kit, 'practice', f)));
   assets.set('/games/frame.js', Bun.file(path.join(kit, 'frame.js')));
   assets.set('/games/avatar.js', Bun.file(path.join(kit, 'practice/avatar.js')));
+  let isolated;
+  if (scan.verdict !== 'blocked') {
+    if (scan.findings.some(f => f.rule === 'worker'))
+      warnings.push('Hosted games cannot start workers. Test the main-thread fallback in Sandbox.');
+    try { isolated = await sandbox(game, revision, assets, () => ui.url.origin, local); }
+    catch (e) { warnings.push('Sandbox unavailable. ' + e.message); }
+  }
   const street = Bun.serve({ ...local, fetch(r) {
     if (r.headers.get('host') !== street.url.host || r.method !== 'GET') return deny();
     const p = new URL(r.url).pathname;
@@ -106,15 +114,16 @@ export async function preview(id, folder, root = process.cwd()) {
       } catch (e) { return new Response(e.message, { status: 409 }); }
     }
     if (r.method !== 'GET') return deny();
-    const policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src " + street.url.origin + "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    const policy = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-src " + street.url.origin + (isolated ? " " + new URL(isolated.url).origin : "") + "; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    if (p === '/favicon.ico') return new Response(null, {status:204});
     if (p === '/avatar.png' && portrait) return serve(new Blob([portrait],{type:'image/png'}),policy);
-    if (p === '/review') return serve(new Blob([JSON.stringify({ ...data, street: street.url.origin })], { type:'application/json' }), policy);
+    if (p === '/review') return serve(new Blob([JSON.stringify({ ...data, street: street.url.origin, sandbox:isolated?.url })], { type:'application/json' }), policy);
     if (p === '/board.mjs'||p === '/listing.mjs') return serve(Bun.file(path.join(kit,'tools',p),{type:'text/javascript'}),policy);
     if (p === '/display.woff2') return serve(assets.get(p), policy);
-    if (!['/','/preview.js','/preview.css'].includes(p)) return deny();
+    if (!['/','/preview.js','/sandbox.js','/preview.css'].includes(p)) return deny();
     return serve(Bun.file(path.join(kit, 'preview', p === '/' ? 'index.html' : p)), policy);
   } });
-  return { url: ui.url.href, stop() { ui.stop(true); street.stop(true); } };
+  return { url: ui.url.href, stop() { ui.stop(true); street.stop(true); isolated?.stop(); } };
 }
 if (import.meta.main) {
   const [id, folder, action] = process.argv.slice(2);
