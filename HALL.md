@@ -1,19 +1,21 @@
 # The hall in your tower
 
-**What would you walk through to reach the first playable space?** Start at the game's entrance at player height. Look back towards the city and imagine what belongs just outside. The hall grows while the game loads, so design a transition that works at any length.
+Keep the hub's neon at the door. Carry your game's shapes and materials into the walk. Test both ways with the labels hidden. The hall grows during loading, so it must work at any length. See `guide/seam-prompt.md`.
 
-Keep the hub's neon at the tower door. As you walk, what changes first? What tells you that you've reached the game's world? Let the game's architecture, mood and scale guide the transition. Check the walk in reverse too. See `guide/seam-prompt.md`.
+Use `way.file` and `hall.js` to shape the scenery. Keep defaults only where they fit. Recolouring a street won't turn it into a meadow.
 
-The default is a busy street with arches, stalls and passers-by. Recolouring keeps those shapes. If they fit, tune light, surfaces and sound in `game.json`. If they suggest the wrong place, use `way.file` and `hall.js` to replace the parts that give that impression. Put `hall.js` beside `game.json` in the seam folder. The reviewer loads your drawing in a separate isolated worker and checks its geometry before approving the crossing. Keep the manifest, adapter and hall within 256 KiB combined.
-
-For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Stalls, small groups and walkers come from separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
+For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Scenes, small objects and moving characters use separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
 
 | Page | What it has |
 |---|---|
 | `guide/hall-tools.md` | every tool of a `hall.js`: arguments, units, defaults |
 | `guide/hall-pieces.md` | the big pieces, each with an example to copy |
 | `guide/hall-style.md` | every field of `style`, short and long form |
-| `guide/hall-example.md` | a small hall: 16 scenes and a gate |
+| `guide/hall-example.md` | a garden path with trellises, flowers and a gate |
+
+For a flower-lined approach, set `hall.leaves` to 0.9 or higher and use `hall.cloth` for the petal colours. For more control, see the [garden example](guide/hall-example.md). Pick the planting level for the actual setting.
+
+Let the corridor come alive while the player walks. If your world is assembled, drop its parts from above in sequence with `h.last` and `h.fly`. A block puzzle might stack tiles, a harbour crane might lower crates. In a meadow, let stems grow and petals open. Keep motion beside the path and the exit in sight. See [timed pieces](guide/hall-pieces.md).
 
 ## Colours, light and sound
 
@@ -29,7 +31,7 @@ Every field of `hall` is optional. Colours are `[r, g, b]`, linear, 0 to 1: for 
 | `cloth`, `shutter` | lists of colours: up to five for awnings and clothes, two for shutters | from `colour` |
 | `flame`, `room` | fire; the light inside the rooms | warm, with some of `colour` |
 | `green`, `stem`, `leaves` | plants; `leaves`: how much grows, 0 to 1 | .7 |
-| `sky` | `"open"`: a stone gate closes behind the walker. Any other word: none | `"open"` |
+| `sky` | `"open"`: open sky beyond the covered section | `"open"` |
 | `arch`, `roofs` | 1: round arches, less: pointed ones. `false`: no tiles on the houses | 1, `true` |
 | `floor` | `shade`, `tracks`, `worn`, `litter`, `mosaic`, `drains`, each 0 to 1; `litterColours`, `mosaicColours`: two colours each; `half`: our ground ends so many metres from the middle, and nobody walks farther out (you draw water there) | .7 to .8 each |
 | `light` | `cool`, `warm`: the haze far off, away from the sun and towards it; `sun`, `sky`: colour and strength of sunlight and of the light in the shade; `haze`: 0.8 is usual; `exp`: brightness, 1.2 is usual; `time`: 0 day, 1 dusk, 2 night | dusk |
@@ -57,9 +59,9 @@ In the last stretch, 48 m, keep 6 m to each side free, and keep supports at 6.5 
 | `h.gate(f)` | your gate at the far end, seen from afar, opening 5 m to each side. Not the gate home: this one stands in the hall only | 1 |
 | `h.stone(f)` | the counting stone: `f(i, word, mark, side)` | 1 |
 | `h.last(f)` | the last 48 m, which build themselves: `f(length, at)`, `at(x)` = the second at which x is due. Only `h.fly` and `h.hear` in here | 1 |
-| `h.floor(f)`, `h.bay(f)` | another ground; a land of your own in place of the houses | 1 |
+| `h.floor(f)`, `h.bay(f)` | the ground and the scenery on each side | 1 |
 | `h.flock(sits, flies)` | a small group on the ground that flies up before the walker | 1 |
-| `h.fire(f)`, `h.back(f)` | the flame at the stones; what hangs on the wall behind you | 1 |
+| `h.fire(f)`, `h.back(f)` | marker lights and fixed scenery behind you | 1 |
 
 `way.scenes`: a list of ids, if only some of your own scenes should be used. Leave it out otherwise.
 
@@ -74,7 +76,7 @@ The ones you need most; all of them, with every argument: `guide/hall-tools.md`.
 
 ## Limits
 
-- **Size:** 30,000 KB for the whole hall. Nothing stops you there, so read the number (below). A triangle takes about 80 bytes. A plain hall takes 17,000 to 20,000 KB, about 220,000 to 260,000 triangles, the longer the more. The richest so far takes 21,000 to 25,000, and 156,000 of its triangles are its own things. Few sides on small things save most: `cyl` has 10 without a word, 6 often do.
+- **Size:** 30,000 KB for the whole hall. Nothing stops you there, so read the number (below). A triangle takes about 80 bytes. Few sides on small things save most: `cyl` has 10 without a word, 6 often do.
 - **Time:** the hall is built beside the page, so nothing jerks, but the tower's door stays shut until it is done. On a desktop computer plain and rich ones alike take about half a second; a phone takes longer. There is no time limit: a loop without an end keeps the door shut for good.
 - **Mistakes:** if `hall.js` can't be read, the hall is plain. If it throws, all pieces finished before stand, and kinds you hadn't begun are ours. The kind it broke in stays as far as it came: a gate that throws means no gate, a second scene that throws means one scene, again and again. Without `export default` you get a plain hall and no message.
 
@@ -82,7 +84,7 @@ The ones you need most; all of them, with every argument: `guide/hall-tools.md`.
 
 After every change `bash build.sh`; `bun tools/dev.mjs` does it by itself. Then:
 
-- **`bun tools/enter.mjs <id>`** walks through it. `shots/enter-door.png` and `enter-hall.png` show its beginning, `enter-before20.png` the last stretch. An error in your file stands in its output: `hall: <id>/hall.js: ...`. What then stands: "Limits", above.
+- **`bun tools/enter.mjs <id>`** walks through it. `shots/enter-door.png` and `enter-hall.png` show its beginning, `enter-before70.png` and `enter-before50.png` show the approach when available, and `enter-before20.png` shows the last stretch. An error in your file stands in its output: `hall: <id>/hall.js: ...`. What then stands: "Limits", above.
 - **Walk through it yourself:** `bun tools/dev.mjs`, and add `?slow=40` to the address it prints. Then your game takes 40 s to load, and you see the hall at length: a hall with too little in it shows now. `W` or the up side of the left thumb walks, the arrow keys look round.
 - In the page's console, `__tv.hall.room.kb` says how many KB your hall takes, `.tris` how many triangles, `.ms` how long it was built.
 

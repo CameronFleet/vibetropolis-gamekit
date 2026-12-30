@@ -19,10 +19,12 @@ The gate, door or tunnel of your game in which the way home stands, `gate` of yo
 ### 3. Design the walk
 Study the first playable view at the actual starting time of day. What tells you where you are and what you might do here? Decide how the neon hub gives way to that view. Think about how the space opens or closes around the player, what moves and what you hear. Keep the walking and camera clearances in `HALL.md`. For a rectangular doorway, set `spring` equal to `height` in the mouth's `gate`.
 
-### 4. Build and check the transition
-Use `colour`, `hall` and `style` in `game.json` for surfaces, light and sound. If the default architecture or activity clashes with the game, see `HALL.md` for custom `hall.js` pieces and extended review. Each untouched kind keeps its defaults. Check the surroundings and passers-by as well as the gate.
+Plan one moving detail for the approach. Where construction, gravity or delivery belongs, try pieces falling from above into place as players walk. Use `h.last` and `h.fly` with the game's own props. For quieter settings, choose a different motion or stillness. Watch a slow walk and a return trip for anything that looks like a hazard, obstructs the view or hangs in midair.
 
-Compare `shots/enter-door.png`, `enter-hall.png`, `enter-before20.png` and `enter-before2.5.png` with the first playable view. Does the city give way to the right place before you cross? If the approach promises a different experience, revisit the shapes and activity. Check that the ground and light meet at the line and that the return journey leads naturally back to the hub.
+### 4. Build and check the transition
+Use `colour`, `hall` and `style` in `game.json` for surfaces, light and sound. Build the sides, ground and activity around the game using `hall.js` (see `HALL.md`). Keep a default piece only if it fits the destination. Each untouched kind keeps its defaults. Check the surroundings and passers-by as well as the gate.
+
+Compare `shots/enter-door.png`, `enter-hall.png`, the 70 m and 50 m approach pictures when available, `enter-before20.png` and `enter-before2.5.png` with the first playable view. Hide the labels. By the middle of the walk a player should recognise the setting from the scenery. Carry at least one shape or surface across the threshold in both directions. Does the city give way to the right place before you cross? If the approach promises a different experience, revisit the shapes and activity. Check that the ground and light meet at the line and that the return journey leads naturally back to the hub.
 
 ### 5. Picture and depth
 `guide/camera.md`, `guide/post-processing.md`. **Output:** `lens` and `unlens` round the render call, in `patch.json`. **Check:** `shots/enter-before20.png` to `enter-before2.5.png`: the horizon and the ground meet, no black edges. **Fails when:** the picture is black (drawn after an `await`), or the game stops drawing behind its title page while `verse.view` is set.

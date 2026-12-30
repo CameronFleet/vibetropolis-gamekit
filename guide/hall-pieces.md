@@ -9,7 +9,7 @@ What a hall is made of, each with a small example that goes inside `export defau
 | `h.passer(id, { speed = 1.3, lane = 2.6, twice = true }, f)` | twice, one for each direction | round `x` = 0, `z` = 0, walking towards +x. `twice: false`: drawn once, used both ways, half the memory |
 | `h.gate(f)` | once | round `x` = 0. It is 22 m behind the line, so nobody walks through it. With a `gate` at your mouth it stands in one line with two more arches (`HALL.md`, "How the hall is laid out"): two posts without a beam keep that line clear |
 | `h.stone(f)` | once a mark: `f(i, word, mark, side)` | the board at `z = side * 5.2` |
-| `h.fire(f)` | once | the flame in the bowls, its foot at 0 |
+| `h.fire(f)` | once | the light on a marker, its foot at 0 |
 | `h.flock(sits, flies)` | each once | round `x` = 0, `z` = 0, on the ground |
 | `h.floor(f)` | `f(i)`, `i` 0 to 3, twice | `x` from 0 to 6: one piece of the way |
 | `h.bay(f)` | `f(i, side)`, `i` 0 to 3, `side` -1 and 1, twice | `x` from 0 to 6, beside the way: `z` is `side` times something |
@@ -56,7 +56,7 @@ h.flock(
 
 ## stone and fire: how much is left
 
-At each stone burn two fires, lit when it has come up. We put them at a height of 1.2 m, at `z = side * 6.9` and `z = -side * 5.2`: **a stone of your own needs something under both**. `h.fire` is one such flame, drawn at 0.
+Two lights switch on when each marker appears. We put them at a height of 1.2 m, at `z = side * 6.9` and `z = -side * 5.2`: **a stone of your own needs something under both**. `h.fire` is one such light, drawn at 0.
 
 ```js
 h.stone((i, word, mark, side) => {
@@ -65,28 +65,53 @@ h.stone((i, word, mark, side) => {
   h.word(word, -0.17, 2.1, z, 0.2, 1.1, [0.36, 1, 0.72]); h.word(mark, -0.17, 0.6, z, 0.8, 1, [1, 0.66, 0.22]);
   for (const f of [side * 6.9, -side * 5.2]) h.cyl(4, h.kit.bronze, 0.12, 0.35, 1.2, 0, 0, f);
 });
-h.fire(() => h.flame(0, 0, 0, 1.6));
+h.fire(() => h.box(5, [1, .84, .4], .5, .18, .5, 0, .09, 0));
 ```
 
-## back: the wall one sees on the way home
+## Looking back towards town
 
-Where the roof ends, a stone wall closes behind you, with an arch 8.8 m wide, straight up to 6.2 m and 10.6 m high. `h.back` hangs things on it, up to 18 m high and 9 m to each side. Nothing in it moves. Only there with `sky: 'open'` in `hall`, which is the default.
+`h.back` places fixed scenery at the end of the roof. Give it its own supports. Keep the middle clear for the view back to town. Leave at least 4.4 m either side of the centre open and stay within the hall's 9 m half-width.
 
 ```js
-h.back(() => h.both(s => { h.box(6, h.colour, 0.06, 5, 1.4, 0.1, 9, s * 7); h.box(4, h.kit.bronze, 0.14, 0.1, 1.7, 0.12, 11.5, s * 7); }));
+h.back(() => h.both(s => {
+  h.box(4, h.kit.wood, .24, 3, .24, .15, 1.5, s * 7);
+  h.box(5, h.colour, .4, .6, .4, .15, 3.3, s * 7);
+}));
 ```
 
-## last: the last 48 m build themselves
+## The last 48 m
 
-`at(x)` is the second at which `x` is due, about 9 m a second. All must have landed at 8.5 s. Whoever walks bumps into something 1 m wide at `z` 6.5 and -6.5, at `x` = 0.4, 6.4, 12.4 ... 48.4, whatever you draw: put your columns there.
+`at(x)` schedules each piece as the player approaches. Finish within 8.5 seconds. The host reserves a metre for a support at each of the following positions. Grow a path light gently from the ground at each position.
 
 ```js
-h.sound('plank', { tones: [[170, 0.7], [320, 0.35]], ring: 0.09, noise: 1200, share: 0.25, length: 0.16, loud: 0.3 });
-h.last((L, at) => {
-  for (let x = 0.4; x <= L + 1; x += 6) h.both(s => {
-    h.fly({ at: [x, 0, s * 6.5], from: [0, -5, 0], t: at(x), dur: 0.8 }, () => h.column(x, s * 6.5, 5));
-    h.fly({ at: [x, 4, s * 6.4], from: [0, 0, 0], size: [1, 0.02, 1], t: at(x) + 0.9, dur: 0.7 }, () => h.box(6, h.kit.cloth[0], 1.2, 2, 0.05, x, 3, s * 6));
-    h.hear(at(x) + 0.5, 'plank', s);
+h.last((length, at) => {
+  for (let x = .4; x <= length + 1; x += 6) h.both(s => {
+    const z = s * 6.5;
+    h.fly({ at: [x, 0, z], from: [0, 0, 0], size: [1, .01, 1], t: at(x), dur: .6 }, () => {
+      h.box(4, h.kit.wood, .4, 1, .4, x, .5, z);
+      h.box(5, h.colour, .45, .12, .45, x, 1.06, z);
+    });
   });
 });
 ```
+
+### Assemble a structure as the player approaches
+
+For a building game or a world made of falling blocks, let players watch a structure take shape. Use this **instead of** the previous `h.last`. Here three courses drop into place beside the path. The lowest lands first. The two sides start a moment apart. Substitute your game's own shapes and scale.
+
+```js
+h.last((length, at) => {
+  for (let x = .4; x <= length + 1; x += 6) h.both(side => {
+    const z = side * 6.5;
+    for (let layer = 0; layer < 3; layer++) {
+      const y = .4 + layer * .8;
+      const t = at(x) + layer * .35 + (side > 0 ? .15 : 0);
+      h.fly({ at: [x, y, z], from: [0, 8, 0], t, dur: .65 }, () => {
+        h.box(4, h.kit.cloth[layer], .96, .8, .96, x, y, z);
+      });
+    }
+  });
+});
+```
+
+Keep the landing zone outside the walking lane. Check the full animation from both directions. When the route needs to feel calm, try opening flowers or lights that come on one at a time instead.
