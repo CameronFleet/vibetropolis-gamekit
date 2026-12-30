@@ -67,7 +67,7 @@ The last one walks up to the front, in, and home again, and counts the pictures:
 
 ## Maker approval
 
-Follow [the maker preview](preview.md) before `saveGame`. Record decisions, show the local cabinet, transition, game and keepsakes, and wait for the maker to approve. Get the request with `bun tools/preview.mjs <id> <release> --request`.
+Follow [the maker preview](preview.md). Record decisions, show the local cabinet, transition, game and keepsakes, and wait for approval. Then follow [API publishing](publishing.md).
 
 ## Where it stands
 

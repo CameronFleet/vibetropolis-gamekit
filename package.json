@@ -18,6 +18,7 @@
   },
   "types": "./api.d.ts",
   "scripts": {
+    "gamekit": "bun tools/publish.mjs",
     "test": "bun test",
     "build": "bash build.sh",
     "preview": "bun tools/preview.mjs coinfield example/coinfield"
