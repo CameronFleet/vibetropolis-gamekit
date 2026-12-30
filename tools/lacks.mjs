@@ -1,7 +1,7 @@
 // What is no mistake for a computer, but goes wrong for players: an adapter without one of the answers the street asks for, or with a misspelt one; a game that never draws with the street's camera; saves under a name another game may use too.
 // The import, build.sh and the review say the same sentences. It reads files and runs nothing.
 import fs from 'node:fs'; import path from 'node:path'; import { lex } from './review.mjs'; import { near } from './fields.mjs';
-export const ANSWERS = ['anchor', 'enter', 'leave', 'stats', 'changed', 'home', 'mouth', 'where', 'steer', 'pause', 'checkpoint', 'close']; // Game in api.d.ts
+export const ANSWERS = ['anchor', 'enter', 'leave', 'stats', 'changed', 'home', 'mouth', 'where', 'steer', 'pause', 'checkpoint', 'hallMusic', 'close']; // Game in api.d.ts
 export const NEEDED = { anchor: 'the street does not know where the player arrives', enter: 'nobody tells the game that the player is in', leave: 'the game never hears that the player has gone', where: 'nobody can walk home, and the HUD does not fly', steer: 'whoever walks in stops dead at the line' };
 const T_ = src => { const { T } = lex(src); return { T, p: (i, ...s) => T[i]?.t === 'p' && s.includes(T[i].v), id: i => T[i]?.t === 'id' }; };
 /** What the street asks a flat game for ("view": "2d", view.mjs): it has no line to walk over */

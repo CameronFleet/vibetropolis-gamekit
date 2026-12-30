@@ -10,6 +10,7 @@ The object you hand to `join`. `anchor`, `enter`, `leave` and `stats` have to be
 | `steer(x, y, run)` | Works | The stick or keys they came in with: `x` to the right, `y` ahead, -1 to 1, seen from the camera. Until they let go, last of all `(0, 0, false)` |
 | `changed(me)` | Works | They are somebody else now. `guide/passport.md`, "Body" |
 | `home({ x, z, name })` | Works | Where the way home is and what it is called, in your coordinates. Once per loading, before anybody sees your first picture. `home(null)`: the game is put away. `guide/gate-home.md` |
+| `hallMusic()` | Works | Optional music-only tick during the approach and walk back. See `guide/sound-and-saves.md`. |
 | `checkpoint()` | Works | The player signs in, signs out or hides the page. Save immediately without leaving the game |
 | `pause(on)` | Works | The page is hidden, or back |
 | `leave()` | Works | They go. Returns the report |

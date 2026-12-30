@@ -29,7 +29,14 @@ test('walking in and out fades the final output while game volume and suspension
   }
   let create;
   const V = verse(source + '\nexpose(window.AudioContext)', { AudioContext, AudioNode, expose: C => create = () => new C() });
-  V.mixSound(0);
+  let ticks = 0;
+  V.game = {};
+  V.hallMix(.5);
+  assert(V.silent);
+  V.game.hallMusic = () => ticks++;
+  V.hallMix(0);
+  assert(!V.silent);
+  assert.equal(ticks, 1);
   const ctx = create(), volume = ctx.createGain(), fx = ctx.createGain();
   assert.equal(volume.connect(ctx.destination), ctx.destination);
   const bus = volume.target;
@@ -48,6 +55,13 @@ test('walking in and out fades the final output while game volume and suspension
     assert(V.soundStatus().includes('running t=12.0 gain=' + share.toFixed(2)));
     assert.equal(volume.gain.value, .7);
   }
+  V.hallMix(.5);
+  assert.equal(bus.gain.value, .5);
+  V.hallMix(null);
+  assert.equal(ctx.state, 'suspended');
+  V.hallMix(.2);
+  assert.equal(ctx.state, 'running');
+  assert.equal(bus.gain.value, .2);
   ctx.suspend();
   V.mixSound(1);
   V.quiet(false);
