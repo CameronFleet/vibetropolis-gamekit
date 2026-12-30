@@ -78,6 +78,6 @@ Today a game's frame has the street's origin, so it can reach the street's page 
 | The host's direct calls to `anchor`, `enter`, `leave`, `stats` | Answers need a round trip | The kit in the frame passes them on, and the host waits, with a time limit |
 | Holding the clock and sound, closing the graphics | The host reaches into the frame | The kit does it on a message |
 | `localStorage` | A sandboxed frame has none | `verse.save`, `verse.load` |
-| `hall.js` | It runs in a worker of the street's own page, before anybody is in the game | Not solved yet, and it has to be before strangers can hand in. Until then a person reads every one |
+| `hall.js` | The street needs the drawing before entry | A sandboxed frame creates an isolated worker. The street validates its geometry and keeps a built-in fallback |
 
 **Left open on purpose:** items that move between games. Only the word `items` is reserved, in reports and in the passport.

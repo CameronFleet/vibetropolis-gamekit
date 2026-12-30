@@ -4,7 +4,7 @@
 
 Keep the hub's neon at the tower door. As you walk, what changes first? What tells you that you've reached the game's world? Let the game's architecture, mood and scale guide the transition. Check the walk in reverse too. See `guide/seam-prompt.md`.
 
-The default is a busy street with arches, stalls and passers-by. Recolouring keeps those shapes. If they fit, tune light, surfaces and sound in `game.json`. If they suggest the wrong place, use `way.file` and `hall.js` to replace the parts that give that impression. Custom code needs extended review.
+The default is a busy street with arches, stalls and passers-by. Recolouring keeps those shapes. If they fit, tune light, surfaces and sound in `game.json`. If they suggest the wrong place, use `way.file` and `hall.js` to replace the parts that give that impression. Put `hall.js` beside `game.json` in the seam folder. The reviewer loads your drawing in a separate isolated worker and checks its geometry before approving the crossing. Keep the manifest, adapter and hall within 256 KiB combined.
 
 For a different silhouette, start with `h.bay` (the buildings along the sides) and `h.floor` (the surface underfoot). Check what still appears between them. Stalls, small groups and walkers come from separate `h.scene`, `h.small` and `h.passer` pieces. Use `h.last` for a detail that belongs only on the final approach.
 
