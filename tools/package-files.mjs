@@ -76,3 +76,9 @@ export function assetIssues(file, size) {
 // Allow a single container followed by its canvas, e.g. "#stage canvas".
 export const canvasSelector = value => typeof value === 'string' &&
   /^[#.a-zA-Z0-9_-]+(?: canvas)?$/.test(value);
+
+// Keep a swipe on the game canvas from turning into browser panning and a
+// pointercancel. Leave page controls alone and let the game override the default.
+export const canvasGestures = controls =>
+  Array.isArray(controls) && controls.some(c => /\b(drag|swipe|pan)\b/i.test(c?.touch))
+    ? '<style>:where(canvas){touch-action:none}</style>' : '';

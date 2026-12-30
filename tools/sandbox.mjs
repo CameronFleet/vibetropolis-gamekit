@@ -2,7 +2,7 @@
 // origin has a different policy because the street owns its hall worker.
 import { fit } from '@threejsverse/avatarkit/body';
 import avatar from '@threejsverse/avatarkit/examples/lighthouse.json' with { type: 'json' };
-import { canvasSelector } from './package-files.mjs';
+import { canvasSelector, canvasGestures } from './package-files.mjs';
 
 const text = name => Bun.file(new URL('../' + name, import.meta.url)).text();
 const script = source => new Blob([source], { type: 'text/javascript' });
@@ -20,7 +20,7 @@ export async function sandbox(game, revision, assets, host, local) {
   if (!canvasSelector(canvas) || !/<head[\s>]/i.test(page) || !/<\/body>/i.test(page))
     throw Error('For hosted play use a simple canvas selector and include head and body elements.');
   const html = page.replace(/<head([^>]*)>/i, tag =>
-    tag + '<script src="frame.js" data-canvas="' + canvas + '"></script><script src="bridge.js"></script>')
+    tag + canvasGestures(game.controls) + '<script src="frame.js" data-canvas="' + canvas + '"></script><script src="bridge.js"></script>')
     .replace(/<\/body>/i, '<script type="module" src="' + folder + 'adapter.js"></script></body>');
   files.set('index.html', new Blob([html], {type:'text/html'}));
   const source = await text('frame.js');

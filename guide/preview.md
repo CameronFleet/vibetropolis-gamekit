@@ -82,3 +82,5 @@ Design movement alongside the silhouette. Start from the character's behaviour i
 ```
 
 Play Stand, Walk, Run, Jump and Emote in the AvatarKit viewer from front, side and back. Watch a full loop and the return to rest. Check foot contact, joint gaps, slipping pins and clipping. In a supported 3D game, wear the avatar and try **V → Signature move** on foot. Verify a change of character and a return to the street. Report which actions you actually tested.
+
+For a declared drag, swipe or pan, Sandbox and hosted play set a default of `touch-action: none` on canvases. You can override this in your own stylesheet. Set the same property on any overlay that handles continuous finger movement.
