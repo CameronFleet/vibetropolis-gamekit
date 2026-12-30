@@ -44,3 +44,9 @@ gl_FragDepth = d >= 1. ? 1. : clamp(p.z / p.w * .5 + .5, 0., 1.);
 
 The sums are tried, and the way as such in a game with its own renderer. These very lines are not tried in a browser yet.
 
+
+## Check the return view
+
+Look back from near the door and well inside the game, straight on and obliquely. Walk backwards, reverse immediately and cross each edge with the foreground model visible. Compare frames on both sides at player height. A pale rectangle cutting through a weapon can mean a later pass erased the depth the portal needs.
+
+With conventional WebGL depth, try reserving a narrow near interval for the foreground and drawing the world in the remainder. Set the ranges before the respective draws with `gl.depthRange`. Preserve the world depth buffer, disable automatic clears between passes and restore the previous range and renderer state in `finally`. Check the target used by the compositor. Reversed depth and post-processing need their own mapping. Test the view again with effects enabled.

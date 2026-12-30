@@ -1,3 +1,4 @@
+import { canvasSelector } from './package-files.mjs';
 // Everything in game.json that has a rule, in one call. For the import, the review and the store, so all three say the same.
 //   bad: it can't come in like this. say: no mistake, but players miss something.
 import { controlsRules, controlsMissing } from './controls.mjs'; import { mouthRules, mouthMissing } from './gate.mjs'; import { towerRules, towerMissing } from '../tower/format.js'; import { lineRules } from '../tower/sign.words.js'; import { fieldRules, fieldsMissing, meant } from './fields.mjs';
@@ -9,7 +10,7 @@ export const gameRules = g => !g || typeof g !== 'object' || Array.isArray(g) ? 
 export function manifestIssues(game, id) {
   const { bad } = gameRules(game);
   if (game?.id !== id) bad.unshift('Set the ID to ' + id + ' to match this draft.');
-  if (game?.canvas && !/^[#.a-zA-Z0-9_-]+$/.test(game.canvas)) bad.push('Choose a simple canvas tag, class or ID.');
+  if (game?.canvas && !canvasSelector(game.canvas)) bad.push('Choose a simple canvas tag, class or ID.');
   if (game?.way?.file) bad.push('Remove the custom hall file and use the built-in entrance.');
   return bad.map(reason => ({ file:'seam/game.json', rule:'game-json', severity:'critical', owner:'creator',
     blocking:true, reason, action:'Correct the field in game.json and reselect the package.' }));

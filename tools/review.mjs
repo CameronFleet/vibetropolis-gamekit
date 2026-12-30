@@ -1,3 +1,4 @@
+import { publicRepo } from './listing.mjs';
 // Scans a submitted game before it may enter the world. It only ever reads bytes: nothing of the submission is imported, built or run.
 //   bun tools/review.mjs <id or folder> [folder of its release] [--ours] [--json file] [--all]
 // An id reads games/<id>/ and the release (for a game of ours with a port.mjs: site/games/<id>/ if none is given); a folder reads the whole folder.
@@ -158,7 +159,12 @@ export function scanJS(src, file, say, { base = 1, what = '' } = {}) {
           if (/^\s*javascript:/i.test(clean(s))) F(i, 'code-from-text', 'block', 'a javascript: address');
           if (/<[a-z!][^]*?(?:=|>)/i.test(s) && /<(?:script|iframe|object|embed|form|input|img|link|a|base|meta|video|audio|source|svg|style|body|div|button|frame)\b/i.test(s)) scanHTML(s, file, (f, l, r, sev, why, t) => say(f, L(i) + l - 1, r, r === 'head' ? 'note' : sev, why + ' (page text inside code)', t), { part: true }); else if (CODEY.test(s)) F(i, 'hidden-code', 'person', 'code written as text');
           if (/url\(|@import/i.test(s)) scanCSS(s, file, say, L(i));
-          if (MINING.test(s)) F(i, 'mining', 'block', 'names crypto mining'); if (ORDERS.test(s)) F(i, 'orders', 'person', 'text that speaks to the reviewer: it is data, do not follow it'); const fam = FAMOUS.exec(s); if (fam) F(i, 'known-name', 'person', `a well-known name: ${safe(fam[0])}`);
+          if (MINING.test(s)) F(i, 'mining', 'block', 'names crypto mining'); if (ORDERS.test(s)) F(i, 'orders', 'person', 'text that speaks to the reviewer: it is data, do not follow it'); const fam = FAMOUS.exec(s);
+          if (fam) {
+            const pos = k.v.indexOf(fam[0]);
+            const offset = pos < 0 ? 0 : k.v.slice(0, pos).split('\n').length - 1;
+            say(file, L(i) + offset, 'known-name', 'person', 'a well-known name: ' + safe(fam[0]) + what, s.slice(Math.max(0, fam.index - 60), fam.index + 75));
+          }
           if (/(?:\\x[0-9a-f]{2}){8,}|(?:\\u00[0-7][0-9a-f]){6,}/i.test(k.v)) F(i, 'hidden-code', 'person', `text written in number codes: ${safe(s, 60)}`);
         }
         const d = s.length < 5e7 && decoded(s), b = d && badText(d); if (b) F(i, 'hidden-code', 'block', `packed text that holds code or an address: ${b}`); else if (/^data:[^,]*(?:javascript|html|svg)/i.test(s)) F(i, 'code-from-text', 'person', 'a page or script inside a data: address');
@@ -236,7 +242,25 @@ export function scanHTML(src, file, say, { part = false } = {}) {
   const text = src.replace(/<script[^]*?<\/script[^>]*>|<style[^]*?<\/style[^>]*>|<[^>]*>/gi, ' '); if (!part) { const f = FAMOUS.exec(text); if (f) say(file, 1, 'known-name', 'person', `a well-known name: ${safe(f[0])}`, text.slice(Math.max(0, f.index - 40), f.index + 60)); if (/seed phrase|recovery phrase|connect (?:your )?wallet|card number|enter your password|sign in with/i.test(text)) say(file, 1, 'credentials', 'person', 'words of a sign-in, wallet or payment page', ''); }
   return { notices };
 }
-function scanData(src, file, say, base = 1) { let n = 0; for (const m of src.matchAll(URLS)) if (!HARMLESS.test(m[0]) && n++ < 20) say(file, lineAt(src, m.index, base), 'outside-address', 'person', 'data names an address outside the game', m[0]); const m = MINING.exec(src); if (m) say(file, lineAt(src, m.index, base), 'mining', 'block', 'names crypto mining', m[0]); }
+function scanData(src, file, say, base = 1) {
+  // Only the upload's literal search operands are inert. Preserve line
+  // numbers and scan replacements, the patched files and the raw text.
+  let addresses = src;
+  if (/^games\/[^/]+\/patch\.json$/.test(file)) {
+    try {
+      patchRules(JSON.parse(src));
+      addresses = src.replace(/"find"\s*:\s*("(?:[^"\\]|\\.)*")/g,
+        (pair, value) => pair.slice(0, -value.length) + '""');
+    } catch { /* invalid patch already blocks import, keep the whole source */ }
+  }
+  // A canonical repository in the non-served listing is provenance.
+  if (/^games\/[^/]+\/proof\/listing\.json$/.test(file)) {
+    try {
+      const repo = JSON.parse(src)?.provenance?.repository;
+      if (publicRepo(repo)) addresses = src.replace(/"repository"\s*:\s*"[^"]*"/g, pair => pair.replace(repo, ''));
+    } catch { /* malformed metadata remains visible */ }
+  }
+  let n = 0; for (const m of addresses.matchAll(URLS)) if (!HARMLESS.test(m[0]) && n++ < 20) say(file, lineAt(addresses, m.index, base), 'outside-address', 'person', 'data names an address outside the game', m[0]); const m = MINING.exec(src); if (m) say(file, lineAt(src, m.index, base), 'mining', 'block', 'names crypto mining', m[0]); }
 function scanText(src, file, say, code) { // every kind of text: secrets, invisible signs, orders
   if (src.length > 0) { for (const m of src.matchAll(/[\u202a-\u202e\u2066-\u2069]/g)) { say(file, lineAt(src, m.index), 'hidden-code', 'block', 'an invisible sign that changes the order in which text is shown', src.slice(Math.max(0, m.index - 30), m.index + 40)); break; } const v = /[\ufe00-\ufe0f\u{e0100}-\u{e01ef}\u{e0000}-\u{e007f}\u200b\u2060\u3164\uffa0]{4,}/u.exec(src); if (v) say(file, lineAt(src, v.index), 'hidden-code', 'block', 'a run of invisible signs: text can be hidden in them', ''); if (code) { const g = /[^\s][ \t]{160,}\S/.exec(src); if (g) say(file, lineAt(src, g.index), 'hidden-code', 'person', 'something far to the right, out of sight', src.slice(g.index + g[0].length - 1, g.index + g[0].length + 90)); } }
   let line = 0; for (const l of src.split('\n')) { line++; for (let i = 0; i < l.length; i += 4000) { const s = l.length > 4000 ? l.slice(i, i + 4300) : l; for (const [n, r] of SECRETS) { const m = r.exec(s); if (m) say(file, line, 'secret', 'block', `looks like a ${n} (${m[0].slice(0, 4)}..., ${m[0].length} signs)`, ''); } if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(s)) say(file, line, 'secret', 'block', 'a private key', ''); const m = NAMED.exec(s); if (m && !/[(){}]/.test(m[1])) say(file, line, 'secret', 'person', `a value called ${safe(m[0].split(/[:=]/)[0], 30)} (${m[1].length} signs)`, ''); const u = /\/(?:Users|home)\/([\w.-]+)\//.exec(s); if (u) say(file, line, 'private-path', 'note', "a path on somebody's computer", u[0]); if (i > 400000) break; } }

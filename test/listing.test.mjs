@@ -31,6 +31,18 @@ test('any game gets a stable board, custom listings are validated without alteri
     };
     fs.writeFileSync(file, JSON.stringify(listing));
     assert.deepEqual(listingFor(dir, g), listing);
+    const p = listing.provenance;
+    p.aliases = [{credit:'Example',alias:'Artist',evidence:'LICENSE and HTML metadata'}];
+    fs.writeFileSync(file, JSON.stringify(listing));
+    assert.throws(() => listingFor(dir, g), /alias sources/);
+    p.repository='https://github.com/example/game';
+    p.revision='a'.repeat(40);
+    fs.writeFileSync(file, JSON.stringify(listing));
+    assert.deepEqual(listingFor(dir, g), listing);
+    p.aliases[0].verified=true;
+    fs.writeFileSync(file, JSON.stringify(listing));
+    assert.throws(() => listingFor(dir, g), /credit/);
+    delete p.aliases;
     listing.board.style = 'unknown';
     fs.writeFileSync(file, JSON.stringify(listing));
     assert.throws(() => listingFor(dir, g), /style/);

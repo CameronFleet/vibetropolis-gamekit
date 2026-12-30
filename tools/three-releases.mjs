@@ -3,6 +3,9 @@ export const releases = {
   '0.128.0': [
     'ffb3e7d06010b75b3ab9ee862085e75073f028986116e454615fdfe69dd66084', // build/three.js
   ],
+  '0.169.0': [
+    '0a3368c165eea773490aec7b77c22de70e3eac288503409256fdbf4d12578416', // build/three.module.js
+  ],
   '0.180.0': [
     'eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20',
     'c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a',
