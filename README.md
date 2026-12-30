@@ -12,7 +12,9 @@ Give a browser game an address in **Vibetropolis**. Put a 2D game in an arcade c
 
 **[Add a game ↗](https://vibetropolis.com/#add-game) · [Creator guide](GAMES.md) · [API types](api.d.ts) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [AvatarKit ↗](https://github.com/CameronFleet/vibetropolis-avatarkit)**
 
-For a new project, use `bun tools/game-id.mjs "Your title"` once to suggest an ID. Reserve it in My games and use the same ID in `game.json` and your integration folder. Display names can repeat. Keep the ID across updates so players keep their saves.
+For a new project, use `bun tools/game-id.mjs "Your title"` once to suggest an ID. The CLI reserves it on submission. Use the same ID in `game.json` and your integration folder. Display names can repeat. Keep the ID across updates so players keep their saves.
+
+Use the **[creator API](guide/publishing.md)** by default for new games and revisions. From GameKit run `bun run gamekit submit my-game ../my-game/dist --dry-run --json` offline. After explicit approval and distribution consent, use `GAME_PUBLISH_KEY` with **Publish games** permission and run `bun run gamekit submit my-game ../my-game/dist --rights --json`. Add `--accept-terms` on first use only with consent. Track with `bun run gamekit status my-game --watch --json`. No browser upload or manual draft is needed.
 
 ## Walk into Coin Field
 
@@ -65,7 +67,7 @@ The practice street includes the player, camera, doors and halls. Performance in
 - Run `bun tools/review.mjs coinfield example/coinfield` with your own ID and release folder. [Review](REVIEW.md) explains what requires a person’s decision.
 - Anyone can [contribute to GameKit](CONTRIBUTING.md).
 
-## Package a game for My games
+## Optional manual ZIP for My games
 
 After [maker review](guide/preview.md), run this command from GameKit with the **finished web build**, **integration folder** and **new ZIP path** in that order.
 

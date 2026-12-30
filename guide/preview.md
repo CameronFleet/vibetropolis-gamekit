@@ -1,6 +1,6 @@
 # Show the maker before submitting
 
-An instruction to add a game starts the integration. **Stop before saveGame.** Whether the agent came from MCP, the website or GitHub, show the maker the local preview and explain every choice. Only the maker can approve it. Never simulate approval, edit a receipt or treat an earlier conversation as approval of new files.
+An instruction to add a game starts the integration. **Stop before submitting.** Whether the agent came from MCP, the website or GitHub, show the maker the local preview and explain every choice. Only the maker can approve it. Never simulate approval, edit a receipt or treat an earlier conversation as approval of new files.
 
 ## Review the design
 
@@ -44,7 +44,11 @@ The practice block cannot measure full-city performance. Keep the normal tests. 
 
 ## When the maker is satisfied
 
-Ask them to use **Review for submission** and confirm the version themselves. If they want changes, make them and show a new preview. No button sends files. To prepare the request after approval, run the same command with `--request`.
+Get approval for the exact files. The local **Review for submission** button records approval without sending files. Explicit creator approval outside the preview also works for the [publishing CLI](publishing.md). For changes, show a fresh preview. Follow the CLI guide for rights, terms and submission.
+
+### Private operator workflow only
+
+For an operator using `saveGame`, record approval in the preview and run the same command with `--request`.
 
 ```sh
 bun tools/preview.mjs coinfield example/coinfield --request

@@ -74,11 +74,8 @@ function writeZip(fd, entries) {
   }
 }
 
-export function packageGame(buildDir, seamDir, output) {
+export function packageEntries(buildDir, seamDir) {
   const build = folder(buildDir), seam = folder(seamDir);
-  const target = path.join(fs.realpathSync(path.dirname(output)), path.basename(output));
-  for (const root of [build, seam])
-    if (target.startsWith(root + path.sep)) throw Error('Save the ZIP outside the build and seam folders.');
   const integration = inventory(seam, 'seam');
   const patch = integration.find(e => e.name === 'seam/patch.json');
   if (patch?.size > 4 * 1048576) throw Error('Keep the seam within 4 MiB.');
@@ -87,6 +84,15 @@ export function packageGame(buildDir, seamDir, output) {
   const skip = patch ? leftOut(build, patchRules(JSON.parse(fs.readFileSync(patch.file, 'utf8')))) : [];
   const entries = [...inventory(build, 'build', skip), ...integration];
   checkPackageFiles(entries);
+  return entries;
+}
+
+export function packageGame(buildDir, seamDir, output) {
+  const entries = packageEntries(buildDir, seamDir);
+  const build = folder(buildDir), seam = folder(seamDir);
+  const target = path.join(fs.realpathSync(path.dirname(output)), path.basename(output));
+  for (const root of [build, seam])
+    if (target.startsWith(root + path.sep)) throw Error('Save the ZIP outside the build and seam folders.');
   const fd = fs.openSync(target, 'wx', 0o600);
   try {
     writeZip(fd, entries);
