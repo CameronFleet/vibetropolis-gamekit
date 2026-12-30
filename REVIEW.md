@@ -41,7 +41,7 @@ The kit checks that `game.json` declares one shared skill and no more than five 
 
 ## What goes to a person
 
-A script in `games/<id>/` that can't be read (the import and `build.sh` stop there); `hall.js`, always, because it runs in a worker of the street's page and not in your game's frame; WebAssembly (the frame's rules refuse it today, so the game wouldn't run); a named server; a database in the browser; camera, microphone, notifications; hidden files; packed files that can't be opened; text that speaks to the reviewer; a licence with conditions, or none; an owner's name inside a picture or sound; the name of a known brand, film or game; more than 150 MB in all, 25 MB in one file or 5,000 files.
+A script in `games/<id>/` that can't be read (the import and `build.sh` stop there); custom `hall.js` drawings, which the browser checks in a separate isolated worker; WebAssembly (the frame's rules refuse it today, so the game wouldn't run); a named server; a database in the browser; camera, microphone, notifications; hidden files; packed files that can't be opened; text that speaks to the reviewer; a licence with conditions, or none; an owner's name inside a picture or sound; the name of a known brand, film or game; more than 150 MB in all, 25 MB in one file or 5,000 files.
 
 ## What it doesn't do
 

@@ -89,3 +89,16 @@ test('the way home through a gate: whose picture is where, and what counts as a 
   const walk = (hop, turn) => { globalThis.window = { __steps: Array.from({ length: 60 }, (_, i) => { const u = i > 30 ? turn : 0; return [i * 17, i > 30 ? hop : 0, 3, 6 - i * .1, Math.sin(u), 0, -Math.cos(u), i > 30 ? hop : 0, 2 - i * .1]; }) }; try { return jumps().join(); } finally { delete globalThis.window; } };
   assert.equal(walk(0, 0), ''); assert.match(walk(1, 0), /camera jumps 0\.\d m.*behind.*player jumps/); assert.match(walk(0, .3), /jumps by \d+ degrees/);
 });
+
+test('the public package accepts a declared 3D hall and reserves build/hall.js', async () => {
+  const {checkPackageFiles} = await import('../tools/package-files.mjs');
+  const {manifestIssues} = await import('../tools/rules.mjs');
+  const game = JSON.parse(read('games/coinfield/game.json'));
+  game.way = { ...game.way, file:'hall.js' };
+  assert.deepEqual(manifestIssues(game, game.id), []);
+  const files = ['build/index.html','seam/game.json','seam/adapter.js','seam/hall.js'].map(name=>({name,size:100}));
+  checkPackageFiles(files);
+  assert.throws(()=>checkPackageFiles([...files,{name:'build/hall.js',size:100}]));
+  assert.throws(()=>checkPackageFiles([...files.slice(0,3),{name:'seam/hall.js',size:262144}]));
+  assert(manifestIssues({...game,view:'2d'},game.id).length);
+});

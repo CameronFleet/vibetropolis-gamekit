@@ -34,8 +34,6 @@ export function checkPackageFiles(files, { buildOnly = false } = {}) {
     if (/^seam\/(game\.json|adapter\.js|hall\.js)$/.test(key)) entrance += size;
     if (['build/adapter.js','build/hall.js','build/start.json'].includes(name))
       issue('This filename belongs to the integration. Rename it and update the references in your game.', name);
-    if (name === 'seam/hall.js')
-      issue('Remove custom hall.js and use the built-in street entrance in game.json.', name);
     if (key === 'seam/avatar.json' && size > 200000) issue('Game avatar exceeds 200 KB.');
     // One quoted SHA-256 digest and a comma per MiB part.
     const parts = Math.ceil(size / 1048576);

@@ -11,7 +11,8 @@ export function manifestIssues(game, id) {
   const { bad } = gameRules(game);
   if (game?.id !== id) bad.unshift('Set the ID to ' + id + ' to match this draft.');
   if (game?.canvas && !canvasSelector(game.canvas)) bad.push('Choose a simple canvas tag, class or ID.');
-  if (game?.way?.file) bad.push('Remove the custom hall file and use the built-in entrance.');
+  if (game?.way?.file !== undefined && (game.view !== '3d' || game.way.file !== 'hall.js'))
+    bad.push('Custom halls require a 3D game and way.file set to hall.js.');
   return bad.map(reason => ({ file:'seam/game.json', rule:'game-json', severity:'critical', owner:'creator',
     blocking:true, reason, action:'Correct the field in game.json and reselect the package.' }));
 }
