@@ -19,6 +19,8 @@ The gate, door or tunnel of your game in which the way home stands, `gate` of yo
 ### 3. Design the walk
 Study the first playable view at the actual starting time of day. What tells you where you are and what you might do here? Decide how the neon hub gives way to that view. Think about how the space opens or closes around the player, what moves and what you hear. Keep the walking and camera clearances in `HALL.md`. For a rectangular doorway, set `spring` equal to `height` in the mouth's `gate`.
 
+Plan one moving detail for the approach. Where construction, gravity or delivery belongs, try pieces falling from above into place as players walk. Use `h.last` and `h.fly` with the game's own props. For quieter settings, choose a different motion or stillness. Watch a slow walk and a return trip for anything that looks like a hazard, obstructs the view or hangs in midair.
+
 ### 4. Build and check the transition
 Use `colour`, `hall` and `style` in `game.json` for surfaces, light and sound. Build the sides, ground and activity around the game using `hall.js` (see `HALL.md`). Keep a default piece only if it fits the destination. Each untouched kind keeps its defaults. Check the surroundings and passers-by as well as the gate.
 

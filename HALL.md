@@ -15,6 +15,8 @@ For a different silhouette, start with `h.bay` (the buildings along the sides) a
 
 For a flower-lined approach, set `hall.leaves` to 0.9 or higher and use `hall.cloth` for the petal colours. For more control, see the [garden example](guide/hall-example.md). Pick the planting level for the actual setting.
 
+Let the corridor come alive while the player walks. If your world is assembled, drop its parts from above in sequence with `h.last` and `h.fly`. A block puzzle might stack tiles, a harbour crane might lower crates. In a meadow, let stems grow and petals open. Keep motion beside the path and the exit in sight. See [timed pieces](guide/hall-pieces.md).
+
 ## Colours, light and sound
 
 Every field of `hall` is optional. Colours are `[r, g, b]`, linear, 0 to 1: for `#rrggbb` take each part as (value / 255) to the power of 2.2.

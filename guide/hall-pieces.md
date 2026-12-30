@@ -94,3 +94,24 @@ h.last((length, at) => {
   });
 });
 ```
+
+### Assemble a structure as the player approaches
+
+For a building game or a world made of falling blocks, let players watch a structure take shape. Use this **instead of** the previous `h.last`. Here three courses drop into place beside the path. The lowest lands first. The two sides start a moment apart. Substitute your game's own shapes and scale.
+
+```js
+h.last((length, at) => {
+  for (let x = .4; x <= length + 1; x += 6) h.both(side => {
+    const z = side * 6.5;
+    for (let layer = 0; layer < 3; layer++) {
+      const y = .4 + layer * .8;
+      const t = at(x) + layer * .35 + (side > 0 ? .15 : 0);
+      h.fly({ at: [x, y, z], from: [0, 8, 0], t, dur: .65 }, () => {
+        h.box(4, h.kit.cloth[layer], .96, .8, .96, x, y, z);
+      });
+    }
+  });
+});
+```
+
+Keep the landing zone outside the walking lane. Check the full animation from both directions. When the route needs to feel calm, try opening flowers or lights that come on one at a time instead.
