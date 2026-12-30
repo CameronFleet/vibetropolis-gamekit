@@ -62,7 +62,8 @@ export const poolMaterial = (T, U, COM, own) =>
 export const BY = 0.43; // 0.40 to 0.45
 /** The name with "by <maker>" below it, and the word letter by letter. Red: the tube, green: its glow, blue: the maker's line. fine: 1, or 0.5 for a phone */
 export function signPicture(T, { name, maker, word }, fine = 1, font = 'D') {
-  const k = document.createElement('canvas'), W = (k.width = 2048 * fine), H = (k.height = 416 * fine), S = 320 * fine, g = k.getContext('2d');
+  // Match the 70.5 × 20.1 cm marquee so the atlas does not halve the width of the lettering.
+  const k = document.createElement('canvas'), W = (k.width = 1120 * fine), H = (k.height = 416 * fine), S = 320 * fine, g = k.getContext('2d');
   g.fillRect(0, 0, W, H);
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -89,7 +90,12 @@ export function signPicture(T, { name, maker, word }, fine = 1, font = 'D') {
   // the rule for every sign: the name large, right beneath it "by <maker>", its letters BY of the name's as high
   const tall = put(String(name).toUpperCase(), W / 2, null, S * 0.72, W * 0.92);
   put('by ' + maker, W / 2, S * 0.5 + tall * 0.426, tall * BY, W * 0.92, '#00f');
-  [...word.toUpperCase()].forEach((l, i) => put(l, (W * (i + 0.5)) / 8, S + (H - S) * 0.54, (H - S) * 0.78, (H - S) * 0.86));
+  // The strip below the controls packs eight 42 × 56 mm letters.
+  const cell = (H - S) * 42 / 56;
+  g.save();
+  g.scale(W / (8 * cell), 1);
+  [...word.toUpperCase()].forEach((l, i) => put(l, cell * (i + 0.5), S + (H - S) * 0.54, (H - S) * 0.78, cell * 0.9));
+  g.restore();
   const t = new T.CanvasTexture(k);
   t.flipY = false;
   t.colorSpace = T.NoColorSpace;

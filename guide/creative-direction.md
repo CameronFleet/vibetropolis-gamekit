@@ -14,6 +14,7 @@ If your tools support subagents and the maker allows them, use a dedicated subag
 | Tower | Design the skyline, sign and entrance together. Render from across the street and at the step. See [Tower](../TOWER.md). |
 | Seam | Own the walk in both directions. Build the transition from the populated neon street to the first playable view. Return the hall drawing, manifest changes and matched walking views. See [Seam](seam-prompt.md). |
 | Cabinet for a flat game | Design the housing, live screen and controls in place of the tower and hall. Check the aisle view and the player's view at the controls. See [Cabinet](cabinet-prompt.md). |
+| Cabinet loading screen | Work from the game and cabinet motif. Draw an original animated pixel-art scene in [front.boot](cabinet-loading.md). Check three moments and the handoff. |
 | Keepsakes | Give each requested model a focused pass. Check its silhouette and fit on moving visitors. See [Keepsakes](keepsake-prompt.md). |
 | Optional game avatar | Use AvatarKit to build the character and rig. Inspect the walk, run, jump and signature move from more than one angle. See [Avatar preview](preview.md#animate-the-game-avatar). |
 
