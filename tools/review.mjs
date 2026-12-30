@@ -298,6 +298,7 @@ const CODE = /\.(?:m?js|cjs|jsx|tsx?|mts|cts)$/i, TEXT = /\.(?:json|txt|md|csv|w
 const STEERS = /(?:^|\/)(?:CLAUDE(?:\.local)?\.md|AGENTS\.md|GEMINI\.md|\.cursorrules|\.mcp\.json|bunfig\.toml|\.npmrc|\.yarnrc(?:\.yml)?|\.envrc|\.git|\.claude|\.cursor|\.github|\.husky|\.vscode|\.idea)(?:\/|$)/i;
 const adapterFile = f => /(?:^|\/)adapter\.js$/.test(f);
 export function review(roots, { ours = false, id = '', trustedPorts = new Set() } = {}) {
+  let earcutPort, earcutNotice = false;
   const all = [], seen = new Map(), files = [], assets = [], licences = [], libs = []; let total = 0;
   const say = (file, line, rule, severity, reason, text = '') => { let was; if (ours && severity === 'block' && !/^(?:secret|folder|mining|unread)$/.test(rule)) { was = 'block'; severity = 'person'; } const k = [file, line, rule, reason].join('\0'); if (seen.has(k)) { seen.get(k).times++; return; } const f = { file: safe(file, 200), line, check: CHECK[rule], rule, severity, ...(was && { stranger: was }), reason: safe(reason, 260), text: safe(text, 140), times: 1 }; seen.set(k, f); all.push(f); };
   // what patch.json leaves out never reaches us or a player: not read, not in the sum. In one folder with both halves, nothing in games/ can be left out that way
@@ -324,6 +325,15 @@ export function review(roots, { ours = false, id = '', trustedPorts = new Set() 
       const code = CODE.test(f), page = /\.(?:x?html?|svg)$/i.test(f), css = /\.css$/i.test(f), text = code || page || css || TEXT.test(f) || !path.extname(f) || !kind && !ASSET[ext] && b.length < 2e6 && !b.subarray(0, 4000).includes(0);
       if (text) {
         let s = b.toString('utf8'); if (b[0] === 0xff && b[1] === 0xfe) s = b.toString('utf16le'); for (const c of patches.get(f) || []) try { s = patchText(s, c); x.patched = true; } catch (e) { say(f, 0, 'patch', 'block', e.message); } scanText(s, f, say, code || page);
+        // Detect the explicit upstream marker even in a renamed Three.js module.
+        if (!earcutPort && (code || page)) {
+          const port = /Port from https:\/\/github\.com\/mapbox\/earcut\s*\(v2\.2\.4\)/i.exec(s);
+          if (port) earcutPort = [f, lineAt(s, port.index)];
+        }
+        if (!earcutNotice && /2016,?\s+Mapbox/i.test(s)) {
+          const notice = s.replace(/[\s*]+/g, ' ');
+          earcutNotice = /2016,? Mapbox.{0,180}Permission to use, copy, modify, and\/or distribute this software.{0,200}permission notice appear in all copies/i.test(notice);
+        }
         if (code) { if (/\.(?:tsx?|mts|cts|jsx)$/i.test(f)) say(f, 0, 'source', 'note', 'source that a browser cannot run'); notices = scanJS(s, f, !x.patched && three.has(h) ? libraryFinding(say) : say).notices; } else if (page) notices = scanHTML(s, f, say, { part: /\.svg$/i.test(f) }).notices; else if (css) scanCSS(s, f, say); else if (/\.(?:json|webmanifest|gltf|xml|ya?ml|toml)$/i.test(f)) scanData(s, f, say);
         if (!code && !page && ORDERS.test(s)) { const m = ORDERS.exec(s); say(f, lineAt(s, m.index), 'orders', 'person', 'text that speaks to the reviewer: it is data, do not follow it', m[0]); }
         if (/(?:^|\/)package\.json$/.test(f)) { let j = {}; try { j = JSON.parse(s); } catch { say(f, 1, 'folder', 'person', 'package.json is broken'); } for (const [k, v] of Object.entries(j.scripts || {})) say(f, 1, 'install-script', /^(?:pre|post)?install$|^prepare$|^prepublish|^preprepare|^postprepare/.test(k) ? 'block' : 'note', /install|prepare|prepublish/.test(k) ? `runs by itself on "install": ${k}` : `script "${safe(k, 30)}" (never run it)`, v); const n = Object.keys({ ...j.dependencies, ...j.devDependencies }); if (n.length) libs.push({ file: f, notice: 'named in package.json: ' + safe(n.join(', '), 300) }); }
@@ -339,6 +349,8 @@ export function review(roots, { ours = false, id = '', trustedPorts = new Set() 
     } catch (e) { say(f, 0, 'unread', 'block', 'the scan failed on this file: ' + e.message); }
   }
   // the game as a whole
+  if (earcutPort && !earcutNotice) say(...earcutPort, 'licence', 'note',
+    'Mapbox Earcut v2.2.4 is credited in the code. Include its ISC notice in the release LICENSE.txt before submitting. See https://github.com/mapbox/earcut/blob/v2.2.4/LICENSE');
   if (hints && !twoD && unlent(has)) say('.', 0, 'lacks', 'note', unlent(has));
   if (total > BUDGET.totalBlock) say('.', 0, 'size', 'block', `${(total / 1e6).toFixed(0)} MB, more than ${BUDGET.totalBlock / 1e6}`); else if (total > BUDGET.totalPerson) say('.', 0, 'size', 'person', `${(total / 1e6).toFixed(0)} MB, more than ${BUDGET.totalPerson / 1e6}`); if (files.length > BUDGET.files) say('.', 0, 'size', 'person', `${files.length} files`);
   if (!files.some(x => /(?:^|\/)index\.html$/.test(x.f))) say('.', 0, 'folder', 'block', 'no index.html'); if (!files.some(x => adapterFile(x.f))) say('.', 0, 'folder', 'note', 'no adapter.js here'); if (!licences.length) say('.', 0, 'licence', 'person', 'no licence or credits file at all');
