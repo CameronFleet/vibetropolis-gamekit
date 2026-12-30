@@ -34,3 +34,9 @@ Every build gets a board. Without a listing, GameKit uses a stable design based 
 3. Save `games/ID/proof/listing.json` before [preview](preview.md). The hosted service validates the listing and displays it after approval. The city assigns the tower plot or arcade bay.
 
 [See six examples](https://vibetropolis.com/gamekit/discovery/) · [Track a submission](https://vibetropolis.com/gamekit/publishing/)
+
+## Credits and names
+
+Under `provenance`, keep the exact licence credit in `originalAuthor`. List each component in `licences` with `what`, `by` and `licence`. Include libraries, fonts, audio and the code that generates procedural art. Keep required notices. Credit the porter separately.
+
+If the author uses another name, include the public repository URL and full 40-character revision. Optional `aliases` entries take the form `{"credit":"handle","alias":"Display Name","evidence":"Upstream credits line 3 links both names"}`. Point to verifiable evidence. Repository ownership alone cannot establish authorship or grant third-party rights.

@@ -73,3 +73,8 @@ export function assetIssues(file, size) {
     add('file-size', 'Split files larger than 16 MiB.', 'Split it into files of at most 16 MiB each.', 16 * 1024 * 1024);
   return issues;
 }
+
+// This value goes into a quoted data attribute. Keep the alphabet narrow.
+// Allow a single container followed by its canvas, e.g. "#stage canvas".
+export const canvasSelector = value => typeof value === 'string' &&
+  /^[#.a-zA-Z0-9_-]+(?: canvas)?$/.test(value);

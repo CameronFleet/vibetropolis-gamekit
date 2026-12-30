@@ -100,7 +100,7 @@ export function validateListing(l, g) {
   const parts = ['style', 'material', 'trim', 'lighting', 'ornament'];
   record(b, parts);
   for (const k of parts) choice(k, b[k]);
-  record(p, ['originalAuthor', 'portedBy', 'repository', 'revision', 'licences']);
+  record(p, ['originalAuthor', 'portedBy', 'repository', 'revision', 'licences', 'aliases']);
   check(text(p.originalAuthor, 80), 'original author');
   if (p.portedBy !== undefined) check(text(p.portedBy, 80), 'porter');
   if (p.repository !== undefined) check(publicRepo(p.repository), 'public repository');
@@ -109,6 +109,13 @@ export function validateListing(l, g) {
       p.repository && typeof p.revision === 'string' && /^[0-9a-f]{7,40}$/.test(p.revision),
       'source revision',
     );
+  if (p.aliases !== undefined) {
+    check(p.repository && p.revision?.length === 40 && Array.isArray(p.aliases) && p.aliases.length <= 12, 'alias sources');
+    for (const a of p.aliases) {
+      record(a, ['credit', 'alias', 'evidence']);
+      check(text(a.credit, 80) && text(a.alias, 80) && text(a.evidence, 200), 'author alias');
+    }
+  }
   check(Array.isArray(p.licences) && p.licences.length >= 1 && p.licences.length <= 24, 'component credits');
   for (const item of p.licences) {
     record(item, ['what', 'licence', 'by']);
