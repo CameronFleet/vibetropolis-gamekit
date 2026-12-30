@@ -6,6 +6,7 @@
 // Both times home it compares the street's picture with the same one without the game (home.mjs). It does so too before it has ever been inside: 2 m before the line it turns round and stands still. What a page shows only until its first visit covers the street there and nowhere else.
 // Does the way home stand in a gate (`gate` in game.json)? Then it goes home three times more: through the middle and close along both edges, and on in the street until the camera is through too. It stands the world still on the way, 4 and 1 m before the
 // gate's middle and 0.5, 2.5 and 7 m behind it, and looks whose picture is where: outside the arch there may only be the one the camera stands in. WRONG as well: somebody gets stuck, or camera or player jump.
+import { approach } from './approach.mjs';
 import './say.mjs'; import fs from 'node:fs'; import { openLocal } from './browser.mjs'; import { start, place, past as over } from './place.mjs'; import { url, stop } from './serve.mjs'; import { streetSeen } from './home.mjs'; import { told } from './reads.mjs'; import { walker } from './walker.mjs'; import { watch, jumps, holdAt, go as on, outside } from './arch.mjs';
 const id = process.argv[2]; if (!id) { console.error('STOP: which game? bun tools/round.mjs <id>'); process.exit(2); }
 place(id); let bad = 0; fs.mkdirSync('shots', { recursive: true });
@@ -56,6 +57,8 @@ async function visit(browser, size) {
   console.log(name); try {
     await page.goto(`${url}?dpr=1&at=${start(id)}`); await page.waitForFunction(() => window.__tv?.hall?.room?.ready, null, { timeout: 60000 }); now = 'the door'; await shot('before the tower'); await go(); await page.waitForFunction(() => __tv.hall.in, null, { timeout: 30000 }); await shot('in the hall, the game is still loading'); await page.waitForFunction(() => __tv.game.cur?.ready, null, { timeout: 120000 }); console.log(`  ready after ${(await page.evaluate(() => __tv.game.cur.ms / 1000)).toFixed(1)} s`);
     if (!await page.evaluate(() => !!(__tv.game.cur.V.game.where && __tv.game.cur.V.game.steer && __tv.game.cur.V.mouth))) throw Error('this game has no where(), steer() or no mouth "street", so nobody can walk home. Use tools/enter.mjs'); gate = await page.evaluate(() => __tv.game.cur.V.mouth.gate);
+    now = 'the approach';
+    await approach(page, `shots/round-${id}-${browser}-${size}`);
     now = 'the way in'; await past(-6); await halt(); await shot('before the line'); if (gate) { const why = await still(); if (why) errors.push(`6 m before the gate, on the way in: ${why}`); } await lookBack(); await walkIn(12); await stopped('12 m in', 'inside, standing still: the HUD is whole');
     now = 'the way home'; let why = await walkHome(5); if (why) throw Error(why); await stopped('on the way home', 'on the way home, 5 m before the line: where the street is in sight, it stands in the opening and the player is whole before it'); why = await walkHome(0); if (why) throw Error(why); await shot('just out'); await seen(); await wait(1500); await shot('back in the street: nothing of its HUD is left');
     if (gate) for (const [side, k] of [['through the middle', 0], ['along the left edge', 1], ['along the right edge', -1]]) { // the way home seen from inside: s above 0 is on the left

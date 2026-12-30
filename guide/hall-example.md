@@ -1,26 +1,64 @@
-# A small hall of one's own
+# A garden path
 
-Its own scenes and gate; everything else stays ours, in its colours. The first part goes into `game.json`, the second is `games/<id>/hall.js`. How it works: `HALL.md`.
+Begin with a flower seen in the game. Use its petal shape in the border, repeat it on a trellis, and plant it beside the gate. Keep the same path width and flower colours on the game side. For another setting, choose its own shapes and materials.
 
+Set the following fields in `game.json`.
+
+```json
+{
+  "way": { "file": "hall.js", "word": "MEADOW" },
+  "hall": { "leaves": 1, "floor": { "mosaic": 0, "drains": 0, "litter": 0 },
+    "sound": { "wind": 0.4, "cicada": 0.5 } }
+}
 ```
-"way": { "file": "hall.js", "word": "MEADOW" },
-"hall": { "wood": [0.32, 0.2, 0.1], "cloth": [[0.7, 0.2, 0.15], [0.85, 0.8, 0.65], [0.2, 0.35, 0.5]],
-  "floor": { "mosaic": 0, "drains": 0, "litter": 1 }, "sound": { "wind": 0.4, "cicada": 0.5 } }
-```
+
+Save this drawing as `games/<id>/hall.js`. The trellis stays to the sides so a player looking back can see the route to town.
 
 ```js
 export default h => {
-  const { R, kit, mul, both, box, cyl, put, bush, ball } = h, W = kit.wood;
-  const kinds = [
-    // washing on a line
-    (s, c) => { const z = s * 5.8; both(e => cyl(4, W, .06, .06, 2.4, e * 2, 0, z)); box(4, W, 4, .04, .04, 0, 2.35, z); h.move('sway', { at: [0, 2.3, z], by: .15, every: 2.5 }, () => { for (let i = 0; i < 4; i++) box(6, i % 2 ? c : [.8, .78, .7], .7, 1, .04, -1.3 + i * .9, 1.8, z); }); h.person(.4, z + s, s > 0 ? Math.PI : 0); return [[0, z, 4.2, .4], [.4, z + s, .8, .8]]; },
-    // a fruit tree and a goat
-    (s, c) => { const z = s * 6.4; cyl(4, W, .2, .14, 2, 0, 0, z); h.move('bob', { at: [0, 2, z], by: .04, every: 3 }, () => { bush(0, 3, z, 1.5, 1.2); for (let i = 0; i < 9; i++) put(ball, 6, c, Math.sin(i * 2.4) * 1.3, 2.6 + R(), z + Math.cos(i * 2.4) * 1.3, .12); }); h.beast(1.6, z - s * .8, { long: .8, ears: 'long', walks: false, c: mul([.6, .55, .48], .6 + R() * .5) }); return [[0, z, .8, .8], [1.6, z - s * .8, 1.4, .6]]; },
-    // a market stall
-    (s, c) => [h.stall(0, s, c, [.85, .8, .65], (x, y, z) => { for (let i = 0; i < 8; i++) put(ball, 6, mul(c, 1.2), x - 1.4 + i * .4, y + .14, z, .15); })],
-  ];
-  for (let n = 0; n < 16; n++) h.scene('meadow' + n, () => kinds[n % 3](n % 2 ? 1 : -1, kit.cloth[n % 5]));
-  h.gate(() => { both(s => { cyl(4, W, .5, .4, 8, 0, 0, s * 6); bush(0, 8.4, s * 6, 1.4); }); box(4, W, .6, .7, 13, 0, 7.4, 0); for (let i = 0; i < 24; i++) bush(-.3, 7.9, -6 + i * .52, .35, .3, i % 3 ? undefined : kit.cloth[0]); });
+  const { box, both, beam } = h;
+  const leaf = [.09, .32, .08], wood = [.38, .23, .1], gold = [1, .53, .02];
+  const petals = [[.96, .08, .03], [.98, .95, .8], [.18, .32, .95]];
+
+  function flower(x, z, height, colour) {
+    box(7, leaf, .05, height, .05, x, height / 2, z);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      box(7, colour, .19, .32, .09, x + .21 * Math.sin(a), height + .21 * Math.cos(a), z, 0, 0, -a);
+    }
+    box(6, gold, .22, .22, .12, x, height, z);
+  }
+
+  h.bay((i, side) => {
+    const z = side * 8;
+    for (const x of [.3, 5.7]) box(4, wood, .13, 3.8, .13, x, 1.9, z);
+    for (const y of [1, 2.3, 3.6]) box(4, wood, 5.8, .1, .1, 3, y, z);
+    for (let j = 0; j < 5; j++) {
+      const top = 1.1 + ((j + i) % 3) * 1.25;
+      beam(7, leaf, [j + .5, 0, z], [j + 1, top, z], .09);
+      flower(j + 1, z - side * .16, top, petals[(i + j) % 3]);
+    }
+  });
+
+  h.floor(i => {
+    for (let j = 0; j < 3; j++)
+      box(4, [.71, .52, .27], 1.94, .04, 4.4 + .12 * ((i + j) % 3), 1 + j * 2, .02, 0);
+  });
+
+  for (let i = 0; i < 12; i++) {
+    h.scene('border' + i, () => {
+      const z = i % 2 ? 5.6 : -5.6;
+      for (let j = -2; j <= 2; j++)
+        flower(j * .7, z + .24 * Math.sin(j + i), 1 + .6 * h.R(), petals[(i + j + 3) % 3]);
+      return [[0, z, 3.6, .8]];
+    });
+  }
+
+  h.gate(() => both(side => {
+    box(4, wood, .25, 4, .25, 0, 2, side * 7);
+    for (let j = 0; j < 3; j++) flower(-.2, side * (6.7 + .32 * j), 3 + .5 * j, petals[j]);
+  }));
 };
 ```
 
+Run `bash build.sh` and `bun tools/enter.mjs <id>`. Inspect the long view as well as the last few metres. Check each side for gaps, repeat patterns and objects left over from the default hall.

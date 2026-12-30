@@ -59,6 +59,8 @@ bun tools/flat.mjs moth-minute
 
 On Linux, add `--with-deps` to the Playwright install command. Games using [breathe](guide/loading.md) also need [Node.js](https://nodejs.org). Run `bun tools/dev.mjs` to explore by hand. Browser checks save pictures in `shots/`. See [Testing](TESTING.md) for device and browser options.
 
+For a 3D game, design the walk as carefully as the tower. Follow [the hall guide](HALL.md) and inspect the approach pictures without relying on signs. If the scenery could lead to an unrelated game, revise the shapes and activity before submitting.
+
 The practice street includes the player, camera, doors and halls. Performance in the full city needs a separate review.
 
 ## Before you share
