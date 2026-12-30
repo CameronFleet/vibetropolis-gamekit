@@ -1,3 +1,4 @@
+import { scopeStorage } from './storage-keys.mjs';
 import { gameAvatar } from './avatar.mjs';
 // The seam's half of a version, as plain data, and what it does to a finished game. Nothing from a game or a seam is ever run here.
 //   game.json    what it is                            patch.json   plain find and replace, new files, files to leave out (patch.mjs)
@@ -54,7 +55,8 @@ export async function make(dir, seam, { id, tmp, base = `games/${id}/`, warn = c
   if (B.length) { const d = path.join(tmp, 'breathe') + '/'; for (const [f] of B) { const o = out.get(f); if (!o) throw Error(`seam.json, breathe: there is no ${f}`); fs.mkdirSync(path.dirname(d + f), { recursive: true }); fs.writeFileSync(d + f, o.text ?? fs.readFileSync(o.path)); } await breathe(d, Object.fromEntries(B)); for (const [f] of B) out.get(f).text = fs.readFileSync(d + f, 'utf8'); }
   for (const q of seam.seam.patient || []) { const f = fill(q, build), o = out.get(f), t = o && patience(o.text ?? fs.readFileSync(o.path, 'utf8')); if (!o) throw Error(`seam.json, patient: there is no ${f}`); if (t) o.text = t; else warn(`${f}: a three.js that the kit doesn't know. The game works, but each new shader holds everything up for a moment (PATIENT in breathe.mjs).`); }
   for (const f of ['adapter.js', 'hall.js']) if (seam.files.includes(f)) out.set(f, { path: path.join(seam.dir, f) }); for (const f of seam.files) if (f.startsWith('art/')) { const to = 'seam/' + f.slice(4); if (out.has(to)) throw Error(`the game has a file ${to}: that folder belongs to the seam`); out.set(to, { path: path.join(seam.dir, f) }); }
+  const storage = scopeStorage(out, id, warn);
   for (const o of out.values()) if (o.text !== undefined) delete o.path; // changed: the file it came from is not what is stored
-  if (seam.start) out.set('start.json', { text: JSON.stringify({ files: seam.start.files.map(f => f.replace('b/*/', `b/${build}/`)).filter(f => out.has(f)) }) }); return { build, files: out };
+  if (seam.start) out.set('start.json', { text: JSON.stringify({ files: seam.start.files.map(f => f.replace('b/*/', `b/${build}/`)).filter(f => out.has(f)) }) }); return { build, files: out, storage };
 }
 export const bytes = o => o.text !== undefined ? Buffer.from(o.text) : fs.readFileSync(o.path);

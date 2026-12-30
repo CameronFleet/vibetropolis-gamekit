@@ -18,6 +18,8 @@ Speech recognition is off: `window.SpeechRecognition` isn't there.
 
 ## Saves
 
+When integrating the build, GameKit prefixes simple literal keys in direct `localStorage.getItem`, `setItem` and `removeItem` calls with the permanent game ID and a dot. This affects the generated copy only. For example, `coins` becomes `coinfield.coins`. Already scoped keys keep their names. Ambiguous reads, collisions and keys that would exceed 64 UTF-8 bytes stop automatic editing across the build. Check the warning and apply a consistent prefix yourself. The tool never truncates keys or migrates existing values.
+
 The hosted frame can reject even reading `localStorage` or `sessionStorage`. Check every menu, including Settings, in the isolated preview. Keep temporary keys in a private Map and persist player preferences with the save.
 
 The street gives your game a private slot through GameKit. In the practice street and as a guest this stays in the browser. When signed in, it also syncs to your account. A player can change a save. Never trust it for rewards in other games.

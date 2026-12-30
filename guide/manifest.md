@@ -1,5 +1,7 @@
 # game.json
 
+The display name can repeat. The game ID is unique and permanent. Use 2–40 lowercase letters, digits or internal dashes. Generate a short ID once with `bun tools/game-id.mjs "Coin Field"` or use the one suggested by My games. Put that same ID in the GameKit folder name, `game.json` and the draft. Creating the draft reserves the ID. Never regenerate it for an update. Existing IDs continue to work.
+
 An outline for Coin Field, including the optional `colour` and `hall` fields. The complete example in `guide/example.md` also shows a marketplace listing.
 
 ```json

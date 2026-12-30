@@ -8,6 +8,18 @@ import { patchRules, patchFill, patchText } from './patch.mjs'; import { leftOut
 export { patchRules, patchFill, patchText };
 import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { createHash } from 'crypto'; import { gameRules } from './rules.mjs'; import { json, syntax } from './parse.mjs'; import { answers, keys, lent, unlent, scripts } from './lacks.mjs';
 
+import { releases } from './three-releases.mjs';
+const three = new Set(Object.values(releases).flat());
+// Only the stock module's own loader and window setup. Call sites, actual
+// destinations, patched files and inline scripts still get the full scan.
+function libraryFinding(say) {
+  return (file, line, rule, severity, reason, text) => {
+    if (rule === 'window-as-value' || (rule === 'network' &&
+        (reason.startsWith('XMLHttpRequest:') || reason === 'fetch: the address is only known when the game runs')))
+      severity = 'note';
+    say(file, line, rule, severity, reason, text);
+  };
+}
 export const BUDGET = { totalPerson: 150e6, totalBlock: 400e6, filePerson: 25e6, files: 5000 };
 // The checks as Vibetropolis names them, and one more: what the submission could do to this computer and to the reviewer.
 const CHECKS = { network: 'network outside-address outside-link goes-elsewhere address-at-run-time message', reach: 'reach storage window-as-value service-worker reload', 'hidden code': 'code-from-text hidden-code minified unreadable wasm mining packed false-name worker new-element head in-comment', 'fake forms': 'credentials payment device', 'size and speed': 'size', copyright: 'licence origin asset-rights known-name', 'our machine': 'runs-on-our-machine runs-in-the-street folder steers-our-tools install-script program secret private-path patch game-json orders unread source data', 'how it plays': 'syntax lacks' };
@@ -285,7 +297,7 @@ export function review(roots, { ours = false, id = '', trustedPorts = new Set() 
       const code = CODE.test(f), page = /\.(?:x?html?|svg)$/i.test(f), css = /\.css$/i.test(f), text = code || page || css || TEXT.test(f) || !path.extname(f) || !kind && !ASSET[ext] && b.length < 2e6 && !b.subarray(0, 4000).includes(0);
       if (text) {
         let s = b.toString('utf8'); if (b[0] === 0xff && b[1] === 0xfe) s = b.toString('utf16le'); for (const c of patches.get(f) || []) try { s = patchText(s, c); x.patched = true; } catch (e) { say(f, 0, 'patch', 'block', e.message); } scanText(s, f, say, code || page);
-        if (code) { if (/\.(?:tsx?|mts|cts|jsx)$/i.test(f)) say(f, 0, 'source', 'note', 'source that a browser cannot run'); notices = scanJS(s, f, say).notices; } else if (page) notices = scanHTML(s, f, say, { part: /\.svg$/i.test(f) }).notices; else if (css) scanCSS(s, f, say); else if (/\.(?:json|webmanifest|gltf|xml|ya?ml|toml)$/i.test(f)) scanData(s, f, say);
+        if (code) { if (/\.(?:tsx?|mts|cts|jsx)$/i.test(f)) say(f, 0, 'source', 'note', 'source that a browser cannot run'); notices = scanJS(s, f, !x.patched && three.has(h) ? libraryFinding(say) : say).notices; } else if (page) notices = scanHTML(s, f, say, { part: /\.svg$/i.test(f) }).notices; else if (css) scanCSS(s, f, say); else if (/\.(?:json|webmanifest|gltf|xml|ya?ml|toml)$/i.test(f)) scanData(s, f, say);
         if (!code && !page && ORDERS.test(s)) { const m = ORDERS.exec(s); say(f, lineAt(s, m.index), 'orders', 'person', 'text that speaks to the reviewer: it is data, do not follow it', m[0]); }
         if (/(?:^|\/)package\.json$/.test(f)) { let j = {}; try { j = JSON.parse(s); } catch { say(f, 1, 'folder', 'person', 'package.json is broken'); } for (const [k, v] of Object.entries(j.scripts || {})) say(f, 1, 'install-script', /^(?:pre|post)?install$|^prepare$|^prepublish|^preprepare|^postprepare/.test(k) ? 'block' : 'note', /install|prepare|prepublish/.test(k) ? `runs by itself on "install": ${k}` : `script "${safe(k, 30)}" (never run it)`, v); const n = Object.keys({ ...j.dependencies, ...j.devDependencies }); if (n.length) libs.push({ file: f, notice: 'named in package.json: ' + safe(n.join(', '), 300) }); }
         if (/^games\/[^/]+\/(?:adapter|hall)\.js$/.test(f)) { const e = syntax(s); if (e) say(f, e.line, 'syntax', 'person', `can't be read as a script, so it will never run: ${e.why}`); }

@@ -12,6 +12,8 @@ Give a browser game an address in **Vibetropolis**. Put a 2D game in an arcade c
 
 **[Add a game ↗](https://vibetropolis.com/#add-game) · [Creator guide](GAMES.md) · [API types](api.d.ts) · [Testing](TESTING.md) · [Contribute](CONTRIBUTING.md) · [AvatarKit ↗](https://github.com/CameronFleet/vibetropolis-avatarkit)**
 
+For a new project, use `bun tools/game-id.mjs "Your title"` once to suggest an ID. Reserve it in My games and use the same ID in `game.json` and your integration folder. Display names can repeat. Keep the ID across updates so players keep their saves.
+
 ## Walk into Coin Field
 
 Install [Bun](https://bun.sh), then run these commands. The preview runs locally without an account.

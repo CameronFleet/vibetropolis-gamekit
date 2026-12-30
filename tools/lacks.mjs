@@ -25,7 +25,15 @@ export function keys(src, id) {
   T.forEach((t, i) => { if (t.t === 'id' && t.v === 'localStorage' && !p(i + 1, '.', '?.', '[')) { let k = i; while (p(k - 1, '.')) k -= 2; if (p(k - 1, '=') && name(k - 2)) names.add(T[k - 2].v); } });
   const text = i => T[i]?.t === 'str' || T[i]?.t === 'tpl' ? T[i].v : null, of = i => { if (text(i) !== null) return text(i); if (!name(i) || p(i + 1, '.', '?.', '(', '[')) return null; const at = T.findIndex((t, k) => t.t === 'id' && t.v === T[i].v && p(k + 1, '=') && text(k + 2) !== null && !p(k - 1, '.')); return at < 0 ? null : text(at + 2); };
   T.forEach((t, i) => { if (t.t !== 'id' || !names.has(t.v) || p(i - 1, '.') && !/^(?:window|self|globalThis)$/.test(T[i - 2]?.v || '')) return; let k = null; if (p(i + 1, '[')) k = of(i + 2); else if (p(i + 1, '.', '?.') && name(i + 2)) { const w = T[i + 2].v; if (/^(?:get|set|remove)Item$/.test(w)) k = p(i + 3, '(') ? of(i + 4) : null; else if (t.v === 'localStorage' && !/^(?:clear|key|length)$/.test(w) && !p(i + 3, '(')) k = w; }
-    if (k && !mine(k)) out.push({ line: t.line, why: `keeps "${k.slice(0, 40)}" in localStorage without a prefix of its own. All games share that storage: call it "${id}.${k.slice(0, 40)}" (guide/sound-and-saves.md)` }); });
+    if (k && !mine(k)) {
+      const target = id + '.' + k;
+      const hint = new TextEncoder().encode(target).length <= 64
+        ? 'GameKit can prefix simple literal keys as "' + target + '".'
+        : 'This key would exceed 64 UTF-8 bytes after prefixing. Choose a shorter key for all reads and writes.';
+      out.push({ line: t.line, why: 'keeps "' + (k.length > 64 ? k.slice(0, 60) + '…' : k) +
+        '" in localStorage without a prefix of its own. ' + hint + ' Use verse.save for hosted progress (guide/sound-and-saves.md)' });
+    }
+  });
   return out.filter((q, i) => out.findIndex(r => r.why === q.why) === i);
 }
 /** Which of lens and unlens a script calls */
