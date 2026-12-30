@@ -1,18 +1,15 @@
 # Design the seam from gameplay
 
-The seam gradually joins the Vibetropolis hub and the game. Capture the street at walking height as well as the game. Plan three views along a continuous path.
+Start with [Design from the game](creative-direction.md). Capture the first playable view, a typical moment in play and the way back. Study the original artwork and use only material cleared for this release.
 
-1. **Street.** Keep the hub's scale, pavement, light and door legible. Introduce a silhouette or accent from the game.
-2. **Middle of the hall.** Let both worlds coexist. Repeat a familiar shape as its material changes. A city lamp might share its brass and warm glow with a bedside clock, while paving gives way to wooden boards. Change one or two features at a time.
-3. **Threshold.** Match the game's ground, light, scale and surface detail before control changes. Carry a landmark across the line. Keep a sightline back to the city.
+For a walkable game, compare these views along the same path at player height. They are places to check the design. The pace and character of the transition are yours.
 
-Compare neighbouring views in both directions. Fix abrupt changes in floor, palette, geometry or camera. Preserve continuous motion and avoid a fade or cut. Use the hall's built-in progression where it fits. Check the rendered result before claiming a transition.
+1. **Street.** What makes the building recognisable from a distance? Walk closer. Check how the entrance belongs to the game while the pavement and neon still feel like Vibetropolis.
+2. **Hall.** Where do you first sense the game taking over? Watch a slow load too. Does anything along the way suggest an experience the game won't deliver?
+3. **Threshold.** Look through the opening from both sides. Check the floor, light, scale and camera as you cross. Can a player find the way home?
 
-Capture the first playable view, a typical moment in play and the view back towards the exit. Inspect the source artwork. Pick out ten telling details, including the shapes, edges, surface finish, colours and light that give the game its style. For a sparse game, repeat its few defining details. Use only artwork cleared for this release.
+For an arcade game, compare the view from the aisle with the view at the controls and the live screen. Does the cabinet prepare players for the way the game looks and plays?
 
-- Give the tower a silhouette players will recognise from across the street. Build it around a character, object or action from play. Use the game's proportions and materials in the architecture.
-- Bring several more details down to walking height. Echo props in the doorway, pick hall colours and waymarks from the game and continue the floor, lighting and landmarks into the first playable scene. Keep the route clear and the return gate visible. Use the supported shapes and hall settings. The hosted hall is shared space.
-- For a cabinet, translate the same references into the outline, controls, bezel and marquee. Preserve the playable screen.
-- Compare the references with street, threshold, inside and return views on desktop and phone. Hide the title when judging the design. If colour alone connects the two worlds, revise the shapes and surfaces. Show the maker where each reference appears and explain any limits of the kit.
+Check the rendered result on desktop and phone. Compare neighbouring views in both directions for abrupt changes or cuts. Hide the title for a moment and judge what the entrance communicates. Show the maker the connection to gameplay and explain any limits that affected it.
 
 For the walk, follow [SEAMS.md](../SEAMS.md), [TOWER.md](../TOWER.md) and [HALL.md](../HALL.md). For flat games use the [cabinet brief](cabinet-prompt.md).

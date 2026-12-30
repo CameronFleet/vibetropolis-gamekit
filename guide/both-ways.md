@@ -8,7 +8,7 @@ The **mouth** is one place in your game, in your game's own coordinates, that is
 
 - `id` is always `street`. `side` says which edge of your land it is on (`north` is -z); nothing depends on it yet.
 - `yaw` looks **into the game**. 0 looks along +z, a quarter turn (1.571) along +x.
-- `width`: the open ground across, in metres. Take 14 if you can.
+- `width`: the open ground across, in metres. Size it for the approach and camera. It must accommodate the full gate width.
 - `free`: see "The camera" below. `gate`: `guide/gate-home.md`.
 
 **Three things make it work:** this entry, `anchor()` at exactly that place and `yaw`, and `where()`, which says where the player stands. Without `where()` the game can still be walked into, but the only way out is the "Street" button.
@@ -18,7 +18,7 @@ The **mouth** is one place in your game, in your game's own coordinates, that is
 List three places, score each, and show your human the best two.
 
 - Level ground without steps. Free from 3 m behind the middle (the street's side) to 25 m ahead, over the whole width.
-- A natural way out: a gate, a door in a wall, a harbour, a tunnel. If there is none, you build a gate there.
+- A way out that belongs in this part of the game. If you build it, study how the game already leads players between spaces.
 - A short walk from where the game starts, with nothing locked in between. The player's story begins here now, so if your game starts elsewhere, either move the start or let the first goal lead there.
 - Not inside a quest, a fight or a cutscene, and no later chapter closes it.
 - Something worth seeing ahead: it is the first picture anybody has of your game.

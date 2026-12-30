@@ -1,8 +1,10 @@
 # Your tower
 
-Walkable games get a tower in Vibetropolis. Players see it from afar, find its name, walk through its door and down a hall, and the hall turns into your game. You describe the tower in `game.json`; the kit builds it, the same here and in the real street. All lists, numbers and rules are in `tower/format.js`, the types in `api.d.ts` (`Tower`).
+Start with [the game](guide/creative-direction.md). What gives this place its shape from afar? What would you notice at the door? Decide how much space it needs. A compact footprint and the lowest height class are valid choices. Leave space unused wherever it suits the game.
 
-Look at it with `bun tools/game.mjs <id> <folder>`, `bash build.sh`, `bun tools/tower.mjs <id>`: pictures from down the street, from the pavement, at the door, along the avenue, from the middle distance and from afar, `shots/tower-<id>-...png`. For the last two it looks for a spot with no other tower in the way, and says `WRONG` if there is none. Is the name read at a glance from the street, and who made it at the door? Does the sign look built, a part of this tower and no other? Would you know it among the grey ones, also from afar? Is the door the first thing one sees from the pavement? `SIZE=laptop` or `iphone` picks one size.
+Describe the tower in `game.json` (rules in `tower/format.js`, type `Tower` in `api.d.ts`). Use `own` for original geometry on the front or roof. The example below belongs to Coin Field.
+
+Run `bun tools/game.mjs <id> <folder>`, `bash build.sh`, then `bun tools/tower.mjs <id>`. Compare `shots/tower-<id>-...png` from afar, the pavement and the door. Would you recognise the game without the sign? Can you read the name, find the door and see the maker credit? `SIZE=laptop` or `iphone` selects a size. `WRONG` means another tower blocks the view.
 
 ## Describe it
 
@@ -21,17 +23,17 @@ Look at it with `bun tools/game.mjs <id> <folder>`, `bash build.sh`, `bun tools/
 | | Choose from |
 |---|---|
 | `shape` | `stepped`, `slab`, `round`, `waisted`, `crowned`, `stacked`, `twin`, `bundle`, `rotunda`: upright round drums, each set back, a square one on top |
-| `height` | `low` to 75 m, `middle` 95, `high` 115, `landmark` 150, crown included. It is a wish: on a plot that allows less the city builds yours in the plot's height (`built` in the list of games), so look at it in `low` too |
-| `size` | Width and depth at the ground, 12 to 32 m; at least 14 for `high` and `landmark` |
+| `height` | Class limits including the crown in metres — `low` 75, `middle` 95, `high` 115, `landmark` 150. GameKit builds close to the class limit. You cannot set an exact height or storey count. A plot can lower the class (`built`), so preview at `low` too |
+| `size` | [width, depth] in metres within a 40 × 40 m plot. Each dimension can be 12–32 m for `low` or `middle`, 14–32 m for `high` or `landmark` |
 | `tiers`, `taper`, `corners`, `ledge` | Storeys of `stepped`, `round`, `stacked` and `rotunda` (its square block counts), 2 to 5. How much `stepped`, `round` and `rotunda` narrow, 0 to 1.2. `"cut"` cuts the corners off. How far the ledges stick out, 0.2 to 1.6 m |
 | `material`, `trim` | `stone`, `brick`, `concrete`, `metal`, `glass`, `tile`, `basalt`, `timber`, `cloth` |
 | `colours` | Two or three: wall, trim, accent. `stripes`: 0 to 12 bands of the accent colour |
 | `light` | One bright colour: name, edges, and what the wet street reflects |
-| `windows` | `shape`: `square`, `tall`, `arched`, `bands`, `round`, `none`, `arcade`: tiers of deep arches between half columns, a lit line round each; best with `bay` 3.4, `size` 0.6. `bay`: metres from one to the next, 1.6 to 6. `size`: 0.2 to 0.9 of that. `lit`: 0 to 0.8 of them. `colour` |
-| `crown` | `temple`, `bowl`, `lantern`, `fan`, `dome`, `ring`, `clock`, `spire`, `none` |
+| `windows` | `shape`: `square`, `tall`, `arched`, `bands`, `round`, `none`, `arcade`: tiers of deep arches between half columns, a lit line round each; `bay`: metres from one to the next, 1.6 to 6. `size`: 0.2 to 0.9 of that. `lit`: 0 to 0.8 of them. `colour` |
+| `crown` | Optional. `temple`, `bowl`, `lantern`, `fan`, `dome`, `ring`, `clock`, `spire`, `none` |
 | `sign` | Your sign's design, below: `{ made, letters, colour, outline, at }` |
 | `entrance` | `{ "frame": … }` round the door: `canopy`, `gable`, `arch`, `jaws`, `pages` |
-| `ornaments` | Three to five, below |
+| `ornaments` | 3–5 entries required. They can be subtle |
 | `own` | A piece of your own from simple shapes, below |
 
 | `kind` | What it is | What it reads |
@@ -56,15 +58,13 @@ Look at it with `bun tools/game.mjs <id> <folder>`, `bash build.sh`, `bun tools/
 
 `on`: `all`, `foot` or `top`. A word or number that nobody reads stops the import, so a slip of the pen doesn't stay unseen.
 
-**Make it yours.** Start from the one thing players remember of your game, and let shape, crown and light say it. One light colour is stronger than three. Don't copy a real building, a film or another game, and use no political signs and no names of real people or brands.
+**Entrance.** Design around the fixed opening below. Check the frame and lighting at eye level. Does the doorway feel like the start of the walk inside? Keep the approach clear.
+
+Don't copy a real building, a film or another game, and use no political signs and no names of real people or brands.
 
 ## Your sign
 
-Part of designing a tower. It hangs twice: large across the front and on both sides, to be read from down the street, and small over the door. On every sign in the city stands the same: **your game's name, and right under it "by <maker>"**, its letters 43 % as high. The kit writes that from `name` (or `plate`) and `maker`, in capitals, breaks a long name into up to three rows, and you can't change it. Everything else is yours:
-
-```json
-"sign": { "made": "carved", "letters": "roman", "colour": "#3b1a08", "ground": "#e6d6b8", "light": "#ffb45a", "outline": "fires", "at": "street" }
-```
+The city repeats the sign on the front, sides and above the door. It sets `name` (or `plate`) in capitals across up to three rows, with `by <maker>` below at 43% of the title height. Study the game's lettering and surfaces. Choose what suits them and check readability against the building.
 
 | | |
 |---|---|
@@ -73,14 +73,14 @@ Part of designing a tower. It hangs twice: large across the front and on both si
 | `colour`, `ground` | The letters, and what they stand on. `glass`, `board`, `iron`, `neon` shine: a bright `colour`. `carved`, `painted` don't: one light, one dark |
 | `light` | What shines round it. Without it, the tower's `light` |
 | `outline` | `plain`, `ledge` (stone above and below), `fires` (a ledge, and a fire bowl at each end), `rail` (metal with a line of light), `line` (a tube all round), `bolts` (iron straps), `lamps` (lamps on arms above it), `hood` (a roof over it) |
-| `at` | `street`: right above the door's frame, where a phone held upright shows it from the pavement; the best place for most. `crown`: at the top, for afar only. Or metres from the pavement to its foot, 8 to 130 |
+| `at` | `street`: above the door frame, visible from the pavement on a phone. `crown`: at the top, for afar only. Or metres from the pavement to its foot, 8 to 130 |
 | `wide`, `out`, `rows`, `turn` | If needed: share of the front, 0.4 to 1; metres before the wall, 0.3 to 9, for a gantry of `own` parts; rows of the title, 1 to 3; on a round wall: degrees to the right, -35 to 35 |
 
 `made`, `letters`, `colour`, `outline` and `at` belong to every design. Without `sign` the kit makes one that goes with your tower's material and colours, and the import says so; it is never left out. Keep the strip above the door free of ornaments and `own` parts. `"sign": "side"` or `"top"`, `signX`, `signY`, `signOut`, `signDown` and `word` are from before: still accepted, no longer needed.
 
 ## A piece of your own
 
-For what no list has: a car on the roof, a giant key, a lighthouse. Up to 3 pieces, 160 parts together.
+Up to 3 pieces and 160 parts in total.
 
 ```json
 "own": [{ "on": "crown", "at": [0, 0, 0], "size": 1, "turn": 0, "parts": [
@@ -113,4 +113,4 @@ STOP: games/x/game.json
   tower.sign lacks "letters", "at": a sign's design says what it is made of, its letters, their colour, its outline and where it sits
 ```
 
-Without `tower` your game gets a plain grey one, which nobody can tell from the next.
+Without `tower`, GameKit generates a default building.

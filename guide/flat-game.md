@@ -35,7 +35,7 @@ window.verse.join({ enter() { start(); }, leave() { rest(); return { score }; },
 
 ## Your arcade machine
 
-A game with `"view": "2d"` gets a permanent arcade lot. Its machine replaces the “Not Yet Installed” display as soon as the game opens. A 3D game gets a tower instead. Try this in your manifest.
+A game with `"view": "2d"` gets a permanent arcade lot. Its machine replaces the “Not Yet Installed” display as soon as the game opens. A 3D game gets a tower instead. Compare the machine with the live game before choosing its screen shape and artwork. This example illustrates the fields.
 
 ```json
 "front": { "machine": "shooter", "material": "metal", "light": "#ff6622", "frame": "bulbs", "word": "NOVA" }

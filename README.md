@@ -29,6 +29,8 @@ For the arcade, run `bun tools/preview.mjs moth-minute example/moth-minute`. Sel
 
 ## Pick your entrance
 
+[Design from the game](guide/creative-direction.md) before adapting either example.
+
 | | 2D arcade | 3D street |
 | --- | --- | --- |
 | Play the original | [Moth Minute](example/moth-minute) | [Coin Field](example/coinfield) |

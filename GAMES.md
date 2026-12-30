@@ -1,10 +1,10 @@
 # Add a game to Vibetropolis
 
+Start with `guide/creative-direction.md` and `guide/seam-prompt.md`.
+
 For animation and submission see `guide/preview.md`. Record decisions in `decisions/<id>.json`. Wait for maker approval. Submit through Account → My games. For saveGame use only the approved --request JSON.
 
-Design the seam with `guide/seam-prompt.md`.
-
-Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 2D, give the designer the name, manifest path and `guide/cabinet-prompt.md`. Keep the artwork in `front.art`.
+For wearables see `guide/keepsake-prompt.md`. For 2D artwork in `front.art`, see `guide/cabinet-prompt.md`.
 
 **You need** Bun (`curl -fsSL https://bun.sh/install | bash`, then a new terminal) and, in this folder, two test browsers: `bun install`, then `bunx playwright install webkit chromium` (about 930 MB). More in `README.md`.
 
@@ -13,7 +13,7 @@ Use `guide/keepsake-prompt.md` to design wearable souvenirs in `game.json`. For 
 | | It is | It gets | Read | Start from |
 |---|---|---|---|---|
 | **3D** | made with three.js and a perspective camera, and one walks in it | a tower on the street, with a hall behind its door | this page | `games/coinfield/` |
-| **2D** | a flat picture on a canvas | a custom arcade machine in a vacant bay | `guide/flat-game.md`: it is all you need | `games/moth-minute/` |
+| **2D** | a flat picture on a canvas | a custom arcade machine in a vacant bay | `guide/flat-game.md` | `games/moth-minute/` |
 
 For a **2D game**, design its cabinet when you set `view`. Choose `front.machine` to match the game, then set its colours, controls housing, marquee and screen shape. Preview the machine in the practice street using [the flat game guide](guide/flat-game.md).
 
@@ -40,7 +40,7 @@ You write four small files in `games/<id>/`: `game.json`, `patch.json`, `seam.js
 | 9 | Keys and touch for all the player does, and the `controls` list. Without touch a phone player walks in and stands still | `guide/controls.md`, `guide/hud.md` |
 | 10 | Loading in slices, with `verse.progress` | `guide/loading.md` |
 | 11 | Your tower | `TOWER.md` |
-| 12 | Your hall: at least its colours | `HALL.md` |
+| 12 | Design the walk from city neon into your game | `HALL.md` |
 
 **What you don't do:** a loading screen, a button to go home, hiding or moving your HUD (the street flies it in and out; only what `hud.except` names you hide yourself before `enter` and after `leave`), stopping the player at the line, silencing your sound, or choosing your place in the city.
 
