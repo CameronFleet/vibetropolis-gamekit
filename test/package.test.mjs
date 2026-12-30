@@ -28,7 +28,7 @@ test('package preserves nested files, credits and listing and applies build excl
     fs.mkdirSync(path.join(seam, 'proof'));
     const binary = Buffer.alloc(1200000, 197);
     const listing = '{"title":"Café"}';
-    fs.writeFileSync(path.join(build, 'assets', 'tile.bin'), binary);
+    fs.writeFileSync(path.join(build, 'assets', 'tile.png'), binary);
     fs.writeFileSync(path.join(build, 'LICENCE'), 'MIT');
     fs.writeFileSync(path.join(build, 'excluded'), 'do not include');
     fs.writeFileSync(path.join(seam, 'patch.json'), '{"format":1,"changes":[],"skip":["excluded"]}');
@@ -36,7 +36,7 @@ test('package preserves nested files, credits and listing and applies build excl
     assert.equal(packageGame(build, seam, output), 7);
     assert.throws(() => packageGame(build, seam, output), /EEXIST/);
     const read = name => spawnSync('unzip', ['-p', output, name], { maxBuffer: 2000000 });
-    const asset = read('build/assets/tile.bin');
+    const asset = read('build/assets/tile.png');
     if (asset.error?.code === 'ENOENT') return; // The system unzip utility is optional.
     assert.equal(asset.status, 0, asset.stderr.toString());
     assert.deepEqual(asset.stdout, binary);
