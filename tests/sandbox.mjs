@@ -20,6 +20,9 @@ for (const browser of ['chromium','webkit']) {
         const frame = page.locator('iframe');
         assert.equal(await frame.getAttribute('sandbox'), flat ? 'allow-scripts' : 'allow-scripts allow-pointer-lock');
         assert.equal(await frame.getAttribute('allow'), 'autoplay *; gamepad *');
+        assert.equal(await frame.getAttribute('credentialless'), '');
+        assert.equal(await frame.getAttribute('referrerpolicy'), 'no-referrer');
+        assert.equal(await game.evaluate(() => document.referrer), '');
         const result = await game.evaluate(async () => {
           let denied = false;
           try { void window.localStorage; } catch (e) { denied = e.name === 'SecurityError'; }

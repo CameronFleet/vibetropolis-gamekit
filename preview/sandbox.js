@@ -19,6 +19,8 @@ export function sandboxHost(panel, loading, hint) {
     frame.title = 'Sandbox game';
     frame.sandbox = flat ? 'allow-scripts' : 'allow-scripts allow-pointer-lock';
     frame.allow = 'autoplay *; gamepad *';
+    frame.setAttribute('credentialless', '');
+    frame.referrerPolicy = 'no-referrer';
     frame.src = url;
     errors.replaceChildren();
     saves.textContent = slot ? 'Previous save supplied to game' : 'No saved progress yet';

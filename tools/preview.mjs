@@ -79,7 +79,7 @@ export async function preview(id, folder, root = process.cwd()) {
   const local = { hostname: '127.0.0.1', port: 0 };
   const deny = () => new Response('Unavailable', { status: 403 });
   const serve = (file, policy) => new Response(file, { headers: {
-    'Content-Security-Policy': policy, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+    'Content-Security-Policy': policy, 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
   for (const f of ['index.html','app.js','hall-worker.js','display.woff2','tex/mos.webp','tex/ground.webp','tex/relief.webp'])
     assets.set('/' + f, Bun.file(path.join(kit, 'practice', f)));
   assets.set('/games/frame.js', Bun.file(path.join(kit, 'frame.js')));
