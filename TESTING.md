@@ -2,6 +2,8 @@
 
 `bun tools/enter.mjs <id>` is the first test, `bun tools/round.mjs <id>` the big one. All of it runs in a hidden browser that only opens addresses on this computer.
 
+Check hosted permissions, controls, sound and saves in [Sandbox](guide/preview.md). Run both examples with `bun tests/sandbox.mjs`.
+
 ## `enter.mjs`: in, a look, home by the button
 
 It walks through your tower's door and the hall into your game, waits a moment, and presses the "Street" button. Phone size in WebKit, walking with a thumb; `SIZE=laptop bun tools/enter.mjs <id>` tests at laptop size with the key W, `B=chromium` in the other browser.

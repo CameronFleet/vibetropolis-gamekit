@@ -18,7 +18,7 @@ h1{font-size:clamp(29px,3vw,52px);line-height:1.14;overflow-wrap:anywhere}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,28vw,450px);gap:2vw}
 section,aside,dialog{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel)}
 section,aside{display:flex;flex-direction:column;height:clamp(550px,76vh,1000px)}
-nav{gap:4px;padding:10px}
+nav{gap:4px;padding:10px;flex-wrap:wrap}
 button{font:600 14px/1.36 system-ui;color:#d9dce5;cursor:pointer;background:#292d36;border:0;border-radius:9px;padding:11px 16px}
 button:hover{background:#393f4b;color:white}
 button:focus-visible,summary:focus-visible{outline:2px solid var(--accent)}

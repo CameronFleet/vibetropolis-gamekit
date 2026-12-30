@@ -37,6 +37,8 @@ Replace both arguments with the game ID and its original release folder. Bun bui
 
 - **Tower or Cabinet** shows the proposed design on one practice block. Drag to turn, zoom or switch to street level. The address is provisional.
 - **Seam** walks to the threshold. Select **Game** to continue from there or click inside and walk with W. A cabinet offers Play or E. **Street** returns from the game.
+- **Sandbox** runs the patched game as a direct link in a separate opaque frame. It limits scripts and requests to this release, rejects browser storage and Web Workers, delegates autoplay and gamepads, and allows pointer lock for 3D games. Check settings, mouse steering, touch and any controller inputs. Click or tap inside to start sound. **Sandbox diagnostics** reports Web Audio state, save acknowledgements, script errors and blocked requests.
+- **Reopen** in Sandbox reloads the game with its latest completed `verse.save` snapshot. Test progress through real gameplay. To exercise `checkpoint` and `leave`, exit the game first. A page refresh clears the temporary slot. Sandbox uses a sample AvatarKit skin for 3D games and has no accounts, cloud sync, custom clothing measurements or street. Use **Seam** for the walk.
 - **Keepsakes** fits the actual listings on the practice character. Toggle pieces, clear the outfit, try the set and turn to see the back. One piece fits each slot. No currency changes hands.
 - **Review decisions** includes the design settings, complete manifest, file inventory, code changes, licences, scan and open issues. A blocked scan prevents play and approval. A finding for a person still needs review.
 

@@ -13,7 +13,7 @@ The hall behind your tower's door builds itself up with this number, so count wh
 ```js
 let told = 0; const far = (files, work, picture) => { const k = Math.min(.99, .3 * files + .65 * work + .05 * picture); if (k - told >= .01) verse.progress?.(told = k); };   // each 0 to 1
 ```
-- Don't know how many steps there are? Count them, keep the number in `localStorage` under `<id>.steps`, and divide by the one from the last visit. For the first visit put the number you measured into the code.
+- If you cannot count the steps in advance, start with the number you measured locally. For repeat visits include that count in your existing `verse.save` snapshot. The hosted frame cannot read `localStorage`.
 - Files by their size, then the steps in which your game builds itself, then its first picture. Weigh each share by the time it takes, best on a phone. The numbers above are an example.
 - **Files a fixed share.** Whoever has them all from an earlier visit then starts at that share.
 - **Never send 1 yourself.** 1 means "you may come in", and `join` says it.

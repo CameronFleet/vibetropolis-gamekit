@@ -29,7 +29,7 @@ function inspect(id, build, seam) {
   const listing = json('proof/listing.json');
   if (listing !== undefined) validateListing(listing, game);
   const scan = review([{ dir: resolve(build) }, { dir: resolve(seam), pre: 'games/' + id + '/' }], { id });
-  const findings = scan.findings.filter(f => f.severity !== 'note')
+  const findings = scan.findings.filter(f => f.severity !== 'note' || f.rule === 'worker')
     .map(({file,line,severity,rule,reason}) => ({file,line,severity,rule,reason}));
   if (scan.count.block) fail('Resolve local blockers before submission.', findings);
   const files = entries.map(({ name, file, size }) => {

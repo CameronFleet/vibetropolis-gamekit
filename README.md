@@ -27,7 +27,7 @@ bun install --frozen-lockfile
 bun run preview
 ```
 
-Open the printed URL. Turn the tower, switch to street level, choose **Seam** to approach the doorway, then **Game** to step inside. Look under **Keepsakes** to try on the Field cap. Press Ctrl+C in the terminal to stop.
+Open the printed URL. Turn the tower, switch to street level, choose **Seam** to approach the doorway, then **Game** to step inside. Look under **Keepsakes** to try on the Field cap. Select **Sandbox** to test direct play with hosted permissions, then **Reopen** to check progress. Press Ctrl+C in the terminal to stop.
 
 For the arcade, run `bun tools/preview.mjs moth-minute example/moth-minute`. Select **Play** to take the controls.
 

@@ -43,7 +43,7 @@ Compare `shots/enter-door.png`, `enter-hall.png`, `enter-before20.png` and `ente
 **Output:** `home` in `adapter.js`, if your game has a map. **Check:** from the farthest corner of the game, find the way home by the map alone.
 
 ### 11. Sleep, wake and memory
-In `leave`: save, stop the clock, timers, workers and sound. In `enter`: go on where it stopped. After leaving, the game stays loaded but asleep until another game needs the room. **Output:** `memory` in `game.json`, if you measured it (`TESTING.md`). **Fails when:** memory grows from round to round, or the first time step after waking is minutes long.
+In `leave`: save, stop the clock, timers and sound. In `enter`: go on where it stopped. After leaving, the game stays loaded but asleep until another game needs the room. **Output:** `memory` in `game.json`, if you measured it (`TESTING.md`). **Fails when:** memory grows from round to round, or the first time step after waking is minutes long.
 
 ### 12. Test it
 `bun tools/enter.mjs <id>`, `bun tools/round.mjs <id>`, a test of your own (`TESTING.md`), and by hand: turning round in the last stretch, in and out three times, slow loading, a phone held sideways, a real phone if you have one. Look at every picture yourself: a test that ends without errors can still show a black screen.
