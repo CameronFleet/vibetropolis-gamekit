@@ -9,6 +9,7 @@
 | **ready** | `verse.join(game)`, once, when the first picture can be drawn |
 | **anchor** | `game.anchor()`: where one comes in. Then `game.home({ x, z, name })` |
 | **look in** | The host draws the game picture by picture, unseen, until four in a row were whole (`verse.skipped` 0), or 12 s have gone by. Now the game counts as ready, the line gets its place ahead of the player, and the hall turns into your game as they walk |
+| **hallMusic** | Optional music tick in a two-way hall before entry and again on the walk back. See `guide/sound-and-saves.md` |
 | **enter** | `game.enter(me, mouth, at)`, 1 m behind the line and in the middle of a step: take the controls. The camera glides to the game's own in 1.6 s |
 | **steer** | `game.steer(x, y, run)`: the thumb or key they came in with, until they let go |
 | **pause** | `game.pause(true)` and `(false)`: the page is hidden, or back |

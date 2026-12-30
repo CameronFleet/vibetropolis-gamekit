@@ -189,6 +189,15 @@ void main(){if(all>.5){o=vec4(1.);return;}if(q.w>500.){o=vec4(0.,0.,0.,soft());r
     }
     return (V.silent ? 'muted ' : '') + (result.join(', ') || 'unopened');
   };
+  // Only games that explicitly offer music can sound while held. The host
+  // ticks this separately from the preview camera, even when facing home.
+  V.hallMix = value => {
+    if (V.mode === 'free' || typeof V.game?.hallMusic !== 'function') return;
+    if (value === null) { V.quiet(true); return; }
+    V.mixSound(value);
+    if (V.silent) V.quiet(false);
+    V.game.hallMusic();
+  };
   V.mixSound = value => {
     if (!Number.isFinite(value)) return;
     const next = Math.max(0, Math.min(1, value));

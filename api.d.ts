@@ -496,6 +496,8 @@ export interface Game {
   pause?(on: boolean): void;
   /** [works] On sign-in, sign-out or page hide, call verse.save immediately. Do not wait for a timer or the network. */
   checkpoint?(): void;
+  /** [works] Optional music-only tick in a two-way hall before enter and after leave. Reuse the same Web Audio mixer. Never start play or save here. */
+  hallMusic?(): void;
   /** [works] The frame is about to go for good. leave() has been called if the player was in. Let go of workers and sockets. */
   close?(): void;
 }
@@ -606,6 +608,8 @@ export interface Verse {
   /** [works] [host] Who runs the game's clock. */ run(mode: 'held' | 'free'): void;
   // Speech has no member here: speechSynthesis works as usual, but only with voices installed on the device; SpeechRecognition isn't there.
   /** [works] [host] Sound off and on. silent: which of the two. sound: started again at a touch. */ quiet(on: boolean): void; silent: boolean; sound(): void;
+  /** [works] [host] Update a held game's optional score, or suspend it with null. */ hallMix(share: number | null): void;
+  /** [works] [host] Local diagnostic for sound state and levels. */ soundStatus(): string;
   /** [works] [host] Web Audio share across the entrance, from 0 to 1. */ mixSound(share: number): void;
   /** [works] [host] Timers rest while nobody is near. asleep: they do. */ sleep(on: boolean): void; asleep: boolean;
   /** [works] [host] Selector of the main canvas, from game.json. */ canvas: string;
