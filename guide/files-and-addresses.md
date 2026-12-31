@@ -48,7 +48,11 @@ After the changes the import looks for addresses that still lack it and prints t
 
 ## three.js as a file of its own
 
-Shaders are built without stopping the picture only if the kit can change three.js, and for that it has to be a readable file of its own (`guide/loading.md`). Many games already have it so. If yours imports `three` by name:
+Keep the original readable files and the Three.js licence in the build. Use one release for every module and add-on.
+
+### WebGLRenderer
+
+The kit can patch this renderer to wait for its shaders (`guide/loading.md`). If your game imports `three` by name:
 
 1. Copy `three.module.js` and `three.core.js` from `node_modules/three/build/` into your folder, side by side. Not the `.min.js` files.
 2. Copy the add-ons you use from `node_modules/three/examples/jsm/` into a folder `jsm/`, with the same folders inside (`jsm/postprocessing/Pass.js`). Add-ons import each other: follow their imports.
@@ -59,6 +63,42 @@ Shaders are built without stopping the picture only if the kit can change three.
 4. In `patch.json` put `{{base}}` into both addresses: `"./{{base}}three.module.js"`, `"./{{base}}jsm/"`.
 5. In `seam.json`: `{ "patient": ["three.module.js"] }`.
 
-**With a bundler** leave three.js out of the bundle; it then says `from "three"`, and the import map does the rest. bun: `bun build src/main.js --external three --outdir dist` leaves out three.js and its add-ons (tried). Vite: `base: './'` and `build: { minify: false, rollupOptions: { external: [/^three/] } }` (not tried). Never shorten the code: the review blocks shortened code. If something in the game imports `three/webgpu` or `three/tsl`, see `guide/technology.md`.
+### WebGPURenderer and TSL
+
+For r187, copy `three.webgpu.js`, `three.core.js` and `three.tsl.js` from `node_modules/three/build/` side by side. For r188 also copy `three.nodes.js`. Keep the file names intact because Three.js resolves its internal imports by relative path. Copy any add-ons you use as for WebGL.
+
+Map `three` and `three/webgpu` to the same renderer so the game and its add-ons share one Three.js instance. Put this before the first module script in `index.html` and omit the add-ons entry if unused.
+
+```html
+<script type="importmap">
+{
+  "imports": {
+    "three": "./three.webgpu.js",
+    "three/webgpu": "./three.webgpu.js",
+    "three/tsl": "./three.tsl.js",
+    "three/addons/": "./jsm/"
+  }
+}
+</script>
+```
+
+In `patch.json`, update the addresses in the import map. Adjust the counts to your page.
+
+```json
+{
+  "format": 1,
+  "changes": [
+    { "file": "index.html", "find": "./three.webgpu.js", "put": "./{{base}}three.webgpu.js", "times": 2 },
+    { "file": "index.html", "find": "./three.tsl.js", "put": "./{{base}}three.tsl.js" },
+    { "file": "index.html", "find": "./jsm/", "put": "./{{base}}jsm/" }
+  ]
+}
+```
+
+If the game requires WebGPU, set `"renderer": "webgpu"` in `game.json`. Omit `patient` for this renderer and warm its pipelines as described in `guide/loading.md`. For custom WGSL, use readable template literals in JavaScript or load a local `.txt` file. See `guide/post-processing.md` for supplying scene depth.
+
+### With a bundler
+
+Keep Three.js and its add-ons external so the import map resolves them. Use `bun build src/main.js --external three --outdir dist`. For Vite, try `base: './'` and `build: { minify: false, rollupOptions: { external: [/^three/] } }`. The review blocks minified code.
 
 bun and others read the `tsconfig.json` or `jsconfig.json` of the folders above yours, and may put another three.js into your bundle than the one you installed. An empty `tsconfig.json` (`{}`) beside your sources stops that.

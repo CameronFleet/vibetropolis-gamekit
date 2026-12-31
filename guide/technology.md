@@ -5,7 +5,8 @@
 | | |
 |---|---|
 | **three.js** | Tried: r180, r187, r188. Only these are known to `patient`; it recognises any other whose inside is the same and otherwise leaves it alone, and then the picture stops while shaders are built. three.js has to be a file of its own, not shortened: `guide/files-and-addresses.md`. Older than r180: not tried |
-| **WebGL** | WebGL2 only. The street shows through your canvas, and the kit sets that up for `webgl2` alone. WebGL1 and `WebGPURenderer`: not tried, and don't expect them to work |
+| **WebGL** | WebGL2 supports the walk-through gate. WebGL1 lacks the depth integration. |
+| **WebGPU** | Tested with Three.js r187 on Chromium. Use HTTPS or localhost. Set `"renderer": "webgpu"` in game.json for games that require it. Await renderer initialization before joining, draw synchronously between `verse.lens` and `verse.unlens`, and provide scene depth for a 3D gate. See `guide/post-processing.md`. The city still uses WebGL2. The GameKit avatar keeps its colours and skeletal animation. GLSL effects such as fur shells, neon halos and ink outlines are omitted with the WebGPU module. |
 | **Canvas** | One, filling the frame. A second one lying over it (labels, map) counts as HUD |
 | **Post-processing** | Tried with `EffectComposer` (bloom, tone mapping) in both browsers. It needs one more pass that puts the scene's depth onto the canvas: ready to copy in `guide/post-processing.md`. The passes themselves are add-ons of three.js and not in the kit: the same page says where from. Without that pass the way home stays invisible, or shines through your player. Passes that need the picture before (motion blur, TAA): not tried; the camera jumps at the line, so call their reset in `enter` |
 | **WebAssembly** | Refused, including Wasm physics and Draco, Meshopt and KTX2/Basis Wasm decoders. Choose JavaScript physics such as cannon-es. Plain GLB is also outside the current package formats. Check the actual export with the importer before building an integration. Renaming files does not convert them. |
@@ -17,3 +18,8 @@
 | **Memory on a phone** | No limit is known: no iPhone has been measured yet. The street and your game share what one page may have. The largest game so far holds 1,200 MB, page and graphics together, and that is too much. Less is better, and `memory` in `game.json` should be a measured number |
 | **Loading time** | Any. It starts when the player walks towards your tower's door, and the hall grows until you are ready. Shorter is better all the same: tell how far you are (`guide/loading.md`). On the maker's own computer all files are there at once, so for a real player add the download |
 | **Large worlds** | The mouth has to be one level place (`guide/both-ways.md`). If your world moves its origin, do so only while the player is far from the mouth, and let `where()` and `anchor()` answer in the same coordinates |
+
+
+## Checking WebGPU
+
+Run `bun test/webgpu.mjs` with Playwright Chromium installed and a WebGPU adapter available. This checks the gate against rendered pixels. For your own game, run `B=chromium SIZE=laptop bun tools/enter.mjs <id>`, then walk out through the gate and check the view from both sides. A game with a WebGL2 fallback should also be tested with WebGPU unavailable. Declaring a required renderer never converts a game or selects its fallback.

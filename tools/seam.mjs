@@ -5,7 +5,7 @@ import { gameAvatar } from './avatar.mjs';
 //   adapter.js   its side of the contract (GAMES.md)   seam.json    what plan.mjs has to watch, and which start-up functions learn to pause ("breathe")
 //   start.json   what it asks for at its start         add/  files patch.json adds     art/  the seam's own art, served as <address>/seam/...
 import fs from 'node:fs'; import path from 'node:path'; import { createHash } from 'node:crypto';
-import { json as parse } from './parse.mjs'; import { patchRules, patchFill, patchText } from './patch.mjs'; import { gameRules } from './rules.mjs'; import { tryBuilding } from './building.mjs'; import { breathe as pauses, patience } from './breathe.mjs';
+import { json as parse } from './parse.mjs'; import { patchRules, patchFill, patchText } from './patch.mjs'; import { gameRules } from './rules.mjs'; import { tryBuilding } from './building.mjs'; import { breathe as pauses, patientModule } from './breathe.mjs';
 export const sha = b => createHash('sha256').update(b).digest('hex');
 export const inside = f => typeof f === 'string' && f.length > 0 && f.length < 300 && !/[\\\0-\x1f]/.test(f) && !path.posix.isAbsolute(f) && path.posix.normalize(f) === f && !f.split('/').some(x => x.startsWith('.') || !x);
 
@@ -53,7 +53,12 @@ export async function make(dir, seam, { id, tmp, base = `games/${id}/`, warn = c
   P.changes.forEach((c, i) => { const o = out.get(c.file); if (!o) return void bad.push(`change ${i + 1}: there is no ${c.file}`); try { o.text = patchText(o.text ?? fs.readFileSync(o.path, 'utf8'), c); } catch (e) { bad.push(`change ${i + 1}: ${e.message}`); } }); if (bad.length) throw Object.assign(Error(bad[0]), { all: bad });
   const B = Object.entries(seam.seam.breathe || {}).map(([f, h]) => [fill(f, build), h]);
   if (B.length) { const d = path.join(tmp, 'breathe') + '/'; for (const [f] of B) { const o = out.get(f); if (!o) throw Error(`seam.json, breathe: there is no ${f}`); fs.mkdirSync(path.dirname(d + f), { recursive: true }); fs.writeFileSync(d + f, o.text ?? fs.readFileSync(o.path)); } await breathe(d, Object.fromEntries(B)); for (const [f] of B) out.get(f).text = fs.readFileSync(d + f, 'utf8'); }
-  for (const q of seam.seam.patient || []) { const f = fill(q, build), o = out.get(f), t = o && patience(o.text ?? fs.readFileSync(o.path, 'utf8')); if (!o) throw Error(`seam.json, patient: there is no ${f}`); if (t) o.text = t; else warn(`${f}: a three.js that the kit doesn't know. The game works, but each new shader holds everything up for a moment (PATIENT in breathe.mjs).`); }
+  for (const q of seam.seam.patient || []) {
+    const f = fill(q, build), o = out.get(f);
+    if (!o) throw Error(`seam.json, patient: there is no ${f}`);
+    const t = patientModule(f, o.text ?? fs.readFileSync(o.path, 'utf8'), warn);
+    if (t) o.text = t;
+  }
   for (const f of ['adapter.js', 'hall.js']) if (seam.files.includes(f)) out.set(f, { path: path.join(seam.dir, f) }); for (const f of seam.files) if (f.startsWith('art/')) { const to = 'seam/' + f.slice(4); if (out.has(to)) throw Error(`the game has a file ${to}: that folder belongs to the seam`); out.set(to, { path: path.join(seam.dir, f) }); }
   const storage = scopeStorage(out, id, warn);
   for (const o of out.values()) if (o.text !== undefined) delete o.path; // changed: the file it came from is not what is stored

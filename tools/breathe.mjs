@@ -26,6 +26,17 @@ export function breathe(folder, plan) {
 //   patient('vendor/three.module.js');   in a game's port.mjs. All of it or nothing: a version of three.js that doesn't have these words stays as it is, and the import says so.
 export function patience(s) { // each change in the first wording that this three.js has; if one has none, nothing is changed at all
   const L = PATIENT.map(([was, now, ...or]) => [[was, now], ...or].find(([w]) => s.split(w).length === 2)); return L.every(Boolean) ? L.reduce((t, [was, now]) => t.replace(was, () => now), s) : null; }
+// WebGPURenderer uses native pipelines even when the game bundles WebGLRenderer too.
+// Keep its module intact. A separate three.module.js can still opt into patient.
+export function patientModule(file, source, warn = console.warn) {
+  if (/\bclass WebGPURenderer extends Renderer\b/.test(source) || /(?:^|\/)three\.(?:webgpu(?:\.nodes)?|tsl|nodes)\.js$/.test(file)) {
+    warn(`${file}: patient only patches WebGLRenderer. Leave this module out of patient and await renderer.compileAsync(scene, camera) before join.`);
+    return null;
+  }
+  const changed = patience(source);
+  if (!changed) warn(`${file}: a three.js that the kit doesn't know. The game works, but each new shader holds everything up for a moment (PATIENT in breathe.mjs).`);
+  return changed;
+}
 export const PATIENT = [
   ['\t\t\tconst program = setProgram( camera, scene, geometry, material, object );\n', '\t\t\tconst program = setProgram( camera, scene, geometry, material, object );\n\t\t\tif ( program === null || globalThis.verse?.unseen?.( object ) ) return; // unseen: what belongs to the player, before they are in. Everything is made ready, only not drawn\n'],
   ['\t\t\tconst p_uniforms = program.getUniforms(),\n', `\t\t\tif ( globalThis.verse?.late && ! ( _currentRenderTarget !== null && _currentRenderTarget.width <= 64 ) ) {

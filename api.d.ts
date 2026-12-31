@@ -314,6 +314,8 @@ export interface Manifest {
   plate?: string;
   /** [works] Selector of the canvas with the main picture. Default 'canvas'. */
   canvas?: string;
+  /** [works] Set to webgpu when the game requires a WebGPU adapter. Omit if the game provides its own fallback. */
+  renderer?: 'webgl2' | 'webgpu';
   /** [works] The core controls, one to five, the most important first. The world shows them; your game keeps its own. */
   controls?: Control[];
   /** [works] Ours to give, [x, z] in metres. On a plot: from the threshold of the door to 24 m further into the tower. */
@@ -604,8 +606,8 @@ export interface Verse {
   // picture
   /** [works] [frame] Right before the main picture is drawn. `mine`: the player's own figure and its shadow, hidden until they are in. */
   lens(camera: LensCamera, mine?: { visible: boolean }[]): void;
-  /** [works] [frame] Right after it, in the same call. */
-  unlens(): void;
+  /** [works] [frame] Right after it, in the same call. For a WebGPU portal, pass the scene depth GPUTexture. */
+  unlens(depth?: object): void;
   /** [works] Not null while the street looks in or the camera still glides over. Then draw every picture, also behind a menu. Read only. */
   readonly view: object | null;
 
@@ -614,6 +616,8 @@ export interface Verse {
   /** [works] [frame] A free place for port.mjs to put the game's insides where the adapter finds them. */
   inside?: any;
   // [host] the street's side
+  /** [works] [host] Release the WebGPU canvas when closing a game. */
+  releaseGPU(): boolean;
   /** [works] [host] What the adapter handed to join(). */ game: Game | null;
   /** [works] [host] Loading, as progress() last said. */ at: number | null;
   /** [works] [host] Has the main picture been drawn since the street last asked. */ drawn: boolean;

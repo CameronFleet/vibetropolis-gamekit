@@ -88,3 +88,9 @@ test('Coin Field makes its figure anew when the player becomes somebody else', a
   assert.equal(gone, 1);
 });
 test('every rule of the review has a kind of its own to stand under', () => { const d = bare(); fs.writeFileSync(d + AT + 'hall.js', 'export default h => { };'); const r = review(d); assert.match(r.stdout, /our machine \[runs-in-the-street\]/); assert.ok(!r.stdout.includes('undefined'), r.stdout); fs.rmSync(d, { recursive: true }); });
+test('only supported renderer names may be declared', () => {
+  for (const renderer of [undefined, 'webgl2', 'webgpu'])
+    assert.deepEqual(gameRules({ ...G, renderer }).bad, []);
+  for (const renderer of [null, 'webgl', 'WebGPU', ['webgpu'], {}])
+    assert.match(gameRules({ ...G, renderer }).bad[0], /renderer/);
+});

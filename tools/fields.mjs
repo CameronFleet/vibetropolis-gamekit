@@ -9,7 +9,7 @@ export const FIELDS = {
   hall: ['arch', 'wood', 'bronze', 'stone', 'flame', 'room', 'stem', 'green', 'leaves', 'sky', 'light', 'sound', 'floor', 'roofs', 'cloth', 'shutter'], 'hall.floor': ['half', 'shade', 'tracks', 'worn', 'litter', 'mosaic', 'drains', 'litterColours', 'mosaicColours'], 'hall.light': RGBS, 'hall.sound': SOUND,
   style: ['ground', 'stone', 'top', 'lamp', 'plants', 'time', 'round', 'tall', 'sound', 'light', 'build', 'turn', 'look'], 'style.sound': SOUND, // light, build, turn, look: a full style, as our own places have it
   mouths: ['id', 'side', 'kind', 'x', 'y', 'z', 'yaw', 'width', 'free', 'gate'] };
-FIELDS[''].push('view', 'front', 'resumePosition'); // 2D and 3D games: view.mjs. What is in "front" has rules of its own, front/format.js
+FIELDS[''].push('view', 'front', 'resumePosition', 'renderer'); // 2D and 3D games: view.mjs. What is in "front" has rules of its own, front/format.js
 export const LISTED = ['lot', 'arcadeKey', 'here', 'build', 'stamp', 'road', 'place', 'closes', 'say', 'start', 'built']; // the register adds these; in game.json nobody reads them
 export const PLANNED = ['screen', 'picture', 'body', 'still', 'servers']; // [next] or [proposed] in api.d.ts. kit, kind, memory and source are too, but the guide asks for them already
 /** The word somebody may have meant, or ''. Counts letters that are missing, too many, other ones or swapped. */
@@ -114,6 +114,8 @@ export function fieldRules(g) {
         bad.push('Invalid report field "' + field.slice(0, 40) + '". Give a non-negative max and optional perHour.');
     }
   }
+  if (g.renderer !== undefined && !['webgl2', 'webgpu'].includes(g.renderer))
+    bad.push('"renderer" must be "webgl2" or "webgpu"');
   if (g.resumePosition !== undefined && (g.view === '2d' || typeof g.resumePosition !== 'boolean'))
     bad.push('"resumePosition" must be true or false and only applies to 3D games');
   const p = g.players, limit = g.view === '2d' || p?.turns ? 8 : 100;
