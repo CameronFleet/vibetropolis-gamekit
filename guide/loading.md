@@ -22,6 +22,19 @@ let told = 0; const far = (files, work, picture) => { const k = Math.min(.99, .3
 
 ## Shaders
 
+### WebGPURenderer
+
+Before `verse.join`, initialize the renderer and prepare the pipelines for the scene, including the player. Run this with the player visible and outside the `lens` / `unlens` pair. Report initialization or compilation failures with `verse.fail` and stop loading.
+
+```js
+await renderer.init();
+await renderer.compileAsync(scene, camera);
+```
+
+Repeat compilation for later scenes before switching to them. The `patient` patch, the `verse.skipped` count and the shader budget below apply only to WebGLRenderer. WebGPURenderer handles pipeline creation itself.
+
+### WebGLRenderer
+
 three.js holds everything up while the browser builds one. With `"patient": ["three.module.js"]` in `seam.json` the import changes your copy of three.js so that whatever wears an unfinished shader keeps its last one, or comes a few pictures later. Tested with r180, r187 and r188. The import says of each file either "waits for its shaders" or that it doesn't know this three.js; then nothing was changed and the game works as it is. Files that a bundler has shortened can't be changed: name three.js as a file of its own.
 
 What you give to `lens(camera, [...])` is made ready too, although nobody sees it before `enter`. What you hide yourself is not: its shaders are asked for only when you show it, and with `patient` it then comes a few pictures late. `enter.mjs` counts what was missing after the entry.

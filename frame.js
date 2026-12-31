@@ -8,8 +8,24 @@
     mode: 'held',      // held: the world draws a frame of the game when it wants one. free: the game runs by itself.
     // Where the street shows through the game's picture, that picture is left clear; the browser shows the street's own canvas behind it, and nothing is copied.
     // cam: the camera the picture was just drawn with; tri: triangles of [x, y, z, e] in the game's coordinates, half: half the mouth's width, for its rough edge
-    clear(cam, tri, half, floor) { const cv = document.querySelector(V.canvas) || document.querySelector('canvas'), G = cv && papers.get(cv); if (!G || !tri.length) return false; open(cv, true); return pierce(G, cam, tri, half, floor); },
-    shut() { open(null, false); }, prepare() { const G = papers.get(document.querySelector(V.canvas) || document.querySelector('canvas')); if (G && !G.kit) order(G); },
+    clear(cam, tri, half, floor) {
+      const cv = canvas(), G = papers.get(cv);
+      if (!G || !tri.length) return false;
+      if (G.gpu) {
+        if (!drawGPU(G, cam, tri, half, floor)) return false;
+        open(cv, true);
+        return true;
+      }
+      open(cv, true);
+      return pierce(G, cam, tri, half, floor);
+    },
+    shut() { open(null, false); },
+    prepare() { const G = papers.get(canvas()); if (G?.gl && !G.kit) order(G); },
+    releaseGPU() {
+      const main = !!papers.get(canvas())?.gpu;
+      for (const G of papers.values()) if (G.gpu) G.gpu.unconfigure();
+      return main;
+    },
     // the fingers on the page and the keys held down, so that a walk goes on in the hand it began in when control changes
     fingers: new Map(), keys: new Set(), canvas: document.currentScript?.dataset.canvas || 'canvas',
     view: null,        // while the world looks into the game: { m: camera relative to the way in (column-major 4x4), fov, k: 1 = the world's camera, 0 = the game's own }
@@ -54,7 +70,16 @@
       cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); v.clip?.(cam);
       if (v.alone) for (const o of mine) if (o) if (knows && o.traverse) { hidden.add(o); o.traverse(c => { if (c.isLight) lend(c, 'intensity', 0); /* counted, but dark */ else if (c.frustumCulled) lend(c, 'frustumCulled', false); /* wherever it stands */ }); } else lend(o, 'visible', false);
     },
-    unlens() { const w = V.was; if (!w) return; V.after?.(w.cam); V.was = null; w.cam.position.copy(w.P); w.cam.quaternion.copy(w.Q); w.cam.fov = w.fov; if (w.view) Object.assign(w.cam.view, w.view); w.cam.updateProjectionMatrix(); w.cam.updateMatrixWorld(true); for (const [o, k, v] of w.was) o[k] = v; hidden.clear(); },
+    unlens(depth) {
+      const w = V.was;
+      if (!w) return;
+      // Bind only for this draw. The next picture may use a resized or entirely different target.
+      sceneDepth = depth;
+      try { V.after?.(w.cam); } finally {
+        sceneDepth = null;
+        V.was = null; w.cam.position.copy(w.P); w.cam.quaternion.copy(w.Q); w.cam.fov = w.fov; if (w.view) Object.assign(w.cam.view, w.view); w.cam.updateProjectionMatrix(); w.cam.updateMatrixWorld(true); for (const [o, k, v] of w.was) o[k] = v; hidden.clear();
+      }
+    },
     quiet(on) { V.silent = on; for (const c of sounds) if (on || !c.verseOff) c.verse(on ? 'suspend' : 'resume'); for (const m of new Set([...tapes, ...document.querySelectorAll('audio,video')])) if (on && !m.paused) { m.pause(); m.verseWas = 1; } else if (!on) { if (m.verseMute) m.verseMute = m.muted = false; if (m.verseWas) { m.verseWas = 0; play.call(m).catch(() => { }); } } },
     // A game nobody is near rests: its timers stop where they are and go on from there, each once, however long it slept. (A worker that keeps itself busy can't be held from here.)
     sleep(on) { if (on === V.asleep) return; V.asleep = on; const now = performance.now(); for (const t of timers.values()) if (on) { T.clear(t.h); t.h = 0; t.rest = Math.max(0, t.end - now); } else arm(t, t.rest); },
@@ -64,10 +89,171 @@
   const papers = new Map(), NOTE = { enable: (S, c) => S.on[c] = true, disable: (S, c) => S.on[c] = false, depthFunc: (S, f) => S.func = f, depthMask: (S, m) => S.mask = m, colorMask: (S, ...c) => S.col = c, useProgram: (S, p) => S.prog = p, bindVertexArray: (S, v) => S.vao = v, viewport: (S, ...v) => S.port = v,
     blendFunc: (S, a, b) => S.mix = [a, b, a, b], blendFuncSeparate: (S, ...m) => S.mix = m, blendEquation: (S, a) => S.sum = [a, a], blendEquationSeparate: (S, ...m) => S.sum = m,
     bindFramebuffer: (S, t, f) => { if (t !== 0x8CA8) S.fb = f; } };
+  const canvas = () => document.querySelector(V.canvas) || document.querySelector('canvas');
+  let sceneDepth;
+  const watchGPU = (cv, gpu) => {
+    if (!gpu || papers.has(cv)) return gpu;
+    const G = { gpu }, { configure, unconfigure } = gpu;
+    papers.set(cv, G);
+    const reset = () => {
+      G.device?.removeEventListener('uncapturederror', onError);
+      G.kit?.dispose();
+      G.kit = G.device = null;
+      G.failed = false;
+    };
+    G.fail = reason => {
+      if (G.failed || cv !== canvas()) return false;
+      G.failed = true;
+      V.fail('WebGPU: ' + reason);
+      return false;
+    };
+    const onError = event => G.fail(event.error.message);
+    gpu.configure = options => {
+      const config = { ...options, alphaMode: 'premultiplied' };
+      configure.call(gpu, config);
+      if (G.device === config.device && G.format === config.format) return;
+      reset();
+      const device = G.device = config.device;
+      G.format = config.format;
+      device.addEventListener('uncapturederror', onError);
+      device.lost.then(info => {
+        if (G.device === device && info.reason !== 'destroyed') G.fail(info.message || 'Device lost');
+      });
+    };
+    gpu.unconfigure = () => { reset(); unconfigure.call(gpu); };
+    return gpu;
+  };
+  const drawGPU = (G, cam, tri, half, floor) => {
+    if (G.failed || !G.device) return false;
+    try {
+      const d = sceneDepth, t = G.gpu.getCurrentTexture();
+      if (!d?.format?.startsWith('depth') || !(d.usage & GPUTextureUsage.TEXTURE_BINDING) ||
+          d.dimension !== '2d' || d.depthOrArrayLayers !== 1 || ![1, 4].includes(d.sampleCount) ||
+          d.width !== t.width || d.height !== t.height) {
+        return G.fail('Pass the full-size, sampleable scene depth texture to verse.unlens(depth).');
+      }
+      if (cam.reversedDepth) return G.fail('Use conventional depth for the opening.');
+      if (!G.kit || G.samples !== d.sampleCount) {
+        G.kit?.dispose();
+        G.kit = gpuKit(G.device, G.format, d);
+        G.samples = d.sampleCount;
+      }
+      return G.kit.draw(t, d, cam, tri, half, floor);
+    } catch (error) {
+      return G.fail(error.message);
+    }
+  };
   const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, ask) {
+    if (kind === 'webgpu') return watchGPU(this, get.call(this, kind, ask));
     if (kind !== 'webgl2') return get.call(this, kind, ask); const had = papers.has(this), gl = get.call(this, kind, had ? ask : { ...ask, alpha: true, premultipliedAlpha: true }); if (!gl || had) return gl;
     const S = { on: { 0x0BD0: true }, func: 0x0201, mask: true, col: [true, true, true, true], prog: null, vao: null, fb: null, port: null, mix: [1, 0, 1, 0], sum: [0x8006, 0x8006] }; for (const k in NOTE) { const f = gl[k], n = NOTE[k]; gl[k] = function (...a) { n(S, ...a); return f.apply(gl, a); }; }
     papers.set(this, { gl, S, kit: null }); this.addEventListener('webglcontextrestored', () => { const G = papers.get(this); G.kit = null; Object.assign(S, { on: { 0x0BD0: true }, func: 0x0201, mask: true, col: [true, true, true, true], prog: null, vao: null, fb: null, mix: [1, 0, 1, 0], sum: [0x8006, 0x8006] }); }); return gl; };
+  // The presented WebGPU texture has no depth attachment of its own. Read the
+  // game's depth (including individual MSAA samples) while drawing into that
+  // texture. No readback, canvas copy or change to Three's render state.
+  const gpuKit = (device, format, depth) => {
+    const samples = depth.sampleCount;
+    const module = device.createShaderModule({ label: 'GameKit opening', code: `
+struct Gate {
+  matrix: mat4x4f, way: vec4f, ground: vec4f, eye: vec4f, hero: vec4f, arch: vec4f,
+  vertices: array<vec4f, 72>,
+}
+@group(0) @binding(0) var<uniform> g: Gate;
+@group(0) @binding(1) var scene: texture_depth_${samples > 1 ? 'multisampled_' : ''}2d;
+@vertex fn screen(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(vec2f(f32(i & 1u), f32(i >> 1u)) * 4.0 - 1.0, 0.0, 1.0);
+}
+@fragment fn solid() -> @location(0) vec4f { return vec4f(1.0); }
+struct Point { @builtin(position) position: vec4f, @location(0) q: vec4f }
+@vertex fn gate(@builtin(vertex_index) i: u32) -> Point {
+  let q = g.vertices[i];
+  return Point(g.matrix * vec4f(q.xyz, 1.0), q);
+}
+fn rough(p: vec3f) -> f32 {
+  var t = fract(p * 0.1031);
+  t += dot(t, t.zyx + 31.32);
+  return fract((t.x + t.y) * t.z);
+}
+fn opening(q: vec4f) -> f32 {
+  let c = g.eye.xyz;
+  let side = vec2f(g.way.w, -g.way.z);
+  let path = g.way.zw;
+  if (q.w > 500.0) {
+    // Intersect with the ground and leave the player's own floor under their feet.
+    let t = (c.y - g.ground.z) / max(c.y - q.y, 0.05);
+    let b = c.xz + (q.xz - c.xz) * t;
+    let l = b - q.xz;
+    let along = dot(b - g.way.xy, path);
+    var k = (1.0 - smoothstep(g.ground.x, g.ground.x + max(g.ground.y, 0.001), along))
+      * smoothstep(0.0, 0.4, g.eye.w - abs(dot(b - g.way.xy, side)));
+    if (g.ground.w > 0.5) {
+      let u = clamp(dot(g.hero.xy - q.xz, l) / max(dot(l,l), 1e-6), 0.0, 1.0);
+      k *= smoothstep(0.35, 0.7, length(q.xz + l*u - g.hero.xy));
+    }
+    return k;
+  }
+  if (g.arch.x > 0.0) {
+    let d = dot(c.xz - g.way.xy, path);
+    let p = c + (q.xyz - c) * d / (d - dot(q.xz - g.way.xy, path));
+    let x = abs(dot(p.xz - g.way.xy, side));
+    let y = p.y - g.hero.z;
+    return select(0.0, 1.0, x < g.arch.x && (y < g.arch.y || length(vec2f(x, y - g.arch.z)) < g.arch.w));
+  }
+  return select(0.0, 1.0, g.eye.w - abs(q.w) >= 0.3 * rough(floor(q.xyz / 0.22 + 0.01)));
+}
+@fragment fn cut(p: Point) -> @location(0) vec4f {
+  var coverage = 0.0;
+  for (var i = 0; i < ${samples}; i++) {
+    let z = textureLoad(scene, vec2i(p.position.xy), i);
+    coverage += select(0.0, 1.0, p.position.z <= z);
+  }
+  return vec4f(0.0, 0.0, 0.0, opening(p.q) * coverage / ${samples}.0);
+}` });
+    const pipeline = (vertex, fragment, settings) => device.createRenderPipeline({
+      layout: 'auto', vertex: { module, entryPoint: vertex },
+      fragment: { module, entryPoint: fragment, targets: [{ format, ...settings }] },
+    });
+    const solid = pipeline('screen', 'solid', { writeMask: GPUColorWrite.ALPHA });
+    const keep = { srcFactor: 'zero', dstFactor: 'one-minus-src-alpha' };
+    const cut = pipeline('gate', 'cut', { blend: { color: keep, alpha: keep } });
+    const data = new Float32Array(36 + 72 * 4);
+    const buffer = device.createBuffer({ size: data.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    let source, group;
+    return {
+      draw(texture, depth, cam, tri, half, floor) {
+        if (source !== depth) {
+          group = device.createBindGroup({ layout: cut.getBindGroupLayout(0), entries: [
+            { binding: 0, resource: { buffer } },
+            { binding: 1, resource: depth.createView({ aspect: 'depth-only' }) },
+          ] });
+          source = depth;
+        }
+        data.set(cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).elements);
+        data.set(floor?.way || [0, 0, 0, 0], 16);
+        data.set([floor?.from ?? 0, floor?.reach ?? 0, floor?.y ?? 0, floor?.hero ? 1 : 0], 20);
+        const e = cam.matrixWorld.elements;
+        data.set([e[12], e[13], e[14], half], 24);
+        data.set([...(floor?.hero || [0, 0]), floor?.base ?? 0], 28);
+        data.set(floor?.arch || [0, 0, 0, 0], 32);
+        const count = Math.min(72, tri.length / 4);
+        data.set(tri.slice(0, count * 4), 36);
+        device.queue.writeBuffer(buffer, 0, data);
+        const encoder = device.createCommandEncoder();
+        const pass = encoder.beginRenderPass({ colorAttachments: [
+          { view: texture.createView(), loadOp: 'load', storeOp: 'store' },
+        ] });
+        pass.setPipeline(solid);
+        pass.draw(3);
+        pass.setPipeline(cut);
+        pass.setBindGroup(0, group);
+        pass.draw(count);
+        pass.end();
+        device.queue.submit([encoder.finish()]);
+        return true;
+      },
+      dispose() { buffer.destroy(); },
+    };
+  };
   const OFF = [0x0BE2, 0x0B44, 0x0C11, 0x0B90, 0x8037, 0x809E, 0x80A0]; // blend, cull, scissor, stencil, polygon offset, alpha to coverage, sample coverage
   const kit = gl => { const p = gl.createProgram(), add = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); };
     add(gl.VERTEX_SHADER, `#version 300 es

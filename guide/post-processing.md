@@ -2,7 +2,55 @@
 
 **three's add-ons aren't in the kit** (`FullScreenQuad`, `TexturePass`, `EffectComposer` and so on). Take them from `examples/jsm/` of the npm package `three`, in the very version your game has (the example has r187, `three@0.187`), put them beside your game's files and make their imports point at your one three.js.
 
-## The canvas needs the scene's depth
+## WebGPU gates
+
+The gate uses the depth of the scene to keep foreground objects visible. Give `verse.unlens` the raw `GPUTexture` that holds that depth, even when a final full-screen pass draws the colour. GameKit reads the depth on the GPU and cuts the opening into the current canvas texture. Keep the entire draw synchronous, including `unlens`.
+
+Initialize the renderer before joining as described in [loading](loading.md). A WebGPU-only game should stop loading and call `verse.fail` if Three.js falls back to its WebGL backend. Set the camera coordinate system before the first `verse.lens` so Three.js keeps the gate's oblique projection.
+
+```js
+// Once, after await renderer.init()
+if (!renderer.backend.isWebGPUBackend) throw Error('This game requires WebGPU');
+camera.coordinateSystem = renderer.coordinateSystem;
+camera.updateProjectionMatrix();
+```
+
+### Explicit scene target
+
+For Three.js r187, attach a depth texture to a full-size scene target. Resize it with the canvas in drawing-buffer pixels. The quad below is a simple colour pass. Replace it with your own post-processing chain as needed.
+
+```js
+const main = new THREE.RenderTarget(4, 4, {
+  depthTexture: new THREE.DepthTexture(4, 4), samples: 4,
+});
+const quad = new THREE.QuadMesh(new THREE.MeshBasicMaterial({ map: main.texture }));
+
+function draw() {
+  main.setSize(renderer.domElement.width, renderer.domElement.height);
+  verse.lens(camera, [hero]);
+  renderer.setRenderTarget(main);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  quad.render(renderer);
+  verse.unlens(renderer.backend.get(main.depthTexture).texture);
+}
+```
+
+### Direct scene rendering
+
+With r187's default sRGB output, Three renders the scene to an internal target first. These private fields may change between versions. Use the explicit target above when changing versions or output settings.
+
+```js
+verse.lens(camera, [hero]);
+renderer.render(scene, camera);
+const target = renderer._getFrameBufferTarget();
+const depth = renderer._textures.get(target).depthTexture;
+verse.unlens(renderer.backend.get(depth).texture);
+```
+
+Both paths use a full-size 2D, single-layer depth texture with `GPUTextureUsage.TEXTURE_BINDING`, 1 or 4 samples and conventional depth in [0, 1]. Keep the depth stored through the last pass. Reversed and logarithmic depth and effects that move pixels without moving depth are unsupported. With a custom renderer, configure the canvas for premultiplied alpha and pass the matching raw scene depth to `unlens`. Run `bun test/webgpu.mjs` on a WebGPU-capable Chromium system to check the arch, floor, resize and foreground occlusion.
+
+## WebGL2 canvas depth
 
 The street's part of the picture is cut out of yours by depth. After bloom, a film pass or any full-screen pass the canvas has none or a wrong one, and on the way home the street is missing from the opening, or shines through whatever stands before it, your player too. So draw the scene into a target of your own that keeps its depth, let the passes start from its picture, and put the depth onto the canvas last. This is the whole of it, tried with r188 and bloom in both browsers:
 ```js
@@ -19,7 +67,7 @@ verse.unlens();   // after the last pass, never before: the opening is cut here
 ```
 Passes that need depth or normals of their own (GTAO, SSR) go on drawing the scene themselves, between `lens` and `unlens`. A logarithmic depth buffer: not tried, and don't expect it to work; the cut reckons with an ordinary one.
 
-## Several passes, and distances worked out from depth
+## WebGL2 passes and distances worked out from depth
 
 Fog, water, outlines, trees drawn as cards, a renderer of your own. While the street looks in, `verse.lens` gives your camera a projection that begins at the mouth, aslant: `camera.near` and `far` say nothing about it, and a pass that works out distances from them gets wrong ones. Then let your passes draw with an ordinary projection of your own, cut off yourself what lies before the mouth, and convert the depth at the end:
 ```js

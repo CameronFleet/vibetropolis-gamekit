@@ -34,6 +34,7 @@ All fields. "Ours" means: the city gives it, leave it out.
 | `front` | Works | Only with `"view": "2d"`: custom arcade cabinet, including `machine`, colours, trim and screen shape. `guide/flat-game.md` |
 | `camera` | Works | `lens` or `plane`. It follows from `view`: leave it out |
 | `licence` | Works | Licences of code and art. Shown in the credits |
+| `renderer` | Works | Optional. Use `"webgpu"` if the game needs WebGPU. The host checks for an adapter before loading. Use `"webgl2"` for WebGL2, or omit for other games and games that select their own fallback. |
 | `canvas` | Works | Selector of the main canvas. Default `canvas` |
 | `mouths` | Works | Where one arrives and leaves: a list with one `{ id, side, x, z, yaw, width, free, gate }`, its `id` is `street`. `guide/both-ways.md`, `guide/gate-home.md` |
 | `controls` | Works | The core controls, one to five: `[{ "does": "Move", "keys": ["W", "A", "S", "D"], "touch": "Left stick" }]` |
