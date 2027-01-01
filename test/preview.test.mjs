@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { inspect, preview, approvedRequest } from '../tools/preview.mjs';
 
-async function example(id, check, blocked = false) {
+async function example(id, check, blocked = false, couch = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'maker-'));
   const kit = path.resolve(import.meta.dir, '..');
   let server;
@@ -14,6 +14,11 @@ async function example(id, check, blocked = false) {
     fs.cpSync(path.join(kit,'games',id), seam, { recursive:true });
     fs.cpSync(path.join(kit,'example',id), release, { recursive:true });
     if (!blocked && id==='moth-minute') fs.copyFileSync(path.join(kit,'node_modules/@threejsverse/avatarkit/examples/lighthouse.json'), path.join(seam,'avatar.json'));
+    if (couch) {
+      const file=path.join(seam,'game.json');
+      fs.writeFileSync(file,JSON.stringify({...JSON.parse(fs.readFileSync(file)),players:{room:4},
+        front:{machine:'couch'},couch:{mode:'custom',minPlayers:2,design:{sofa:'tufted',bezel:'radio'}}}));
+    }
     if (blocked) fs.writeFileSync(path.join(release,'blocked.js'), 'eval("1")');
     const file = path.join(root,'decisions',id+'.json');
     fs.mkdirSync(path.dirname(file));
@@ -109,3 +114,17 @@ test('worker fallback guidance reaches the preview and offline submission scan',
     assert.ok(JSON.parse(cli.stdout.toString()).findings.some(f => f.rule === 'worker' && f.reason.includes('fallback')));
   } finally { server.stop(); }
 }));
+
+test('maker review serves the live console model and its renderer', () =>
+  example('moth-minute',async ({d,url})=>{
+    assert.equal(d.design.machine,'couch');
+    assert.equal(d.sofa.paint.sofa,'tufted');
+    assert.equal(d.sofa.paint.bezel,'radio');
+    for(const file of ['front/console.js','front/bezels.js','front/sofa.js','front/sculpt.js','front/couch.js',
+      'example/coinfield/three.module.js','example/coinfield/three.core.js']) {
+      const response=await fetch(url+file);
+      assert.equal(response.status,200,file);
+      assert.match(response.headers.get('content-type'),/javascript/);
+    }
+    assert.equal((await fetch(url+'example/coinfield/game.js')).status,403);
+  },false,true));

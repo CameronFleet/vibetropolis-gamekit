@@ -1,5 +1,7 @@
 # Cabinet design prompt
 
+If `front.machine` is `couch`, use the [Couch Club prompts](couch-prompt.md) for the upstairs TV and sofa. The prompt below covers the ground-floor cabinet.
+
 Give the agent the game name and the manifest files it owns, then use the following prompt.
 
 Play the game or study its source and artwork. Design a cabinet that feels like it belongs to this particular game. What should the player notice from the aisle? At the controls, does the cabinet frame the live picture well and suggest how to play? Let the game determine the silhouette, detail and use of space. Check title readability and preserve the screen aspect ratio. Change only the manifest's `front` data. Design its [animated loading scene](cabinet-loading.md) as the next beat of the same idea, or agree the motif and palette with its designer. Explain your choices briefly.

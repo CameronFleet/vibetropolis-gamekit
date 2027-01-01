@@ -7,7 +7,8 @@ export const TRIS = 3000; // triangles, at most
 export const TOP = ['marquee', 'awning', 'sign'], WALL = ['tile', 'brick', 'timber', 'metal'], RIM = ['neon', 'bulbs', 'plain'];
 export const SHAPE = { wide: [4.8, 3], square: [3, 3], tall: [2.25, 3] }; // the screen: metres
 export const LETTERS = 8; // the neon word on the pier, one letter below the other
-export const MACHINES = ['classic', 'shooter', 'tabletop', 'console'];
+const defaults = ['classic', 'shooter', 'tabletop', 'console'];
+export const MACHINES = [...defaults, 'couch'];
 const RULES = { machine: MACHINES, material: WALL, top: TOP, frame: RIM, screen: Object.keys(SHAPE) };
 export const FIELDS = ['art', 'boot', 'colours', 'light', 'word', ...Object.keys(RULES)];
 const HEX = /^#[0-9a-f]{6}$/i,
@@ -73,7 +74,7 @@ export function frontOf(g) {
     c = f.colours || base.colours;
   return {
     ...base,
-    machine: MACHINES[hash(g.id) % MACHINES.length],
+    machine: defaults[hash(g.id) % defaults.length],
     screen: 'wide',
     word: 'PLAY',
     ...f,

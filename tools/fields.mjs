@@ -1,15 +1,17 @@
 // Every field game.json may have, so that a slip of the pen ("huds", "hud.exept") is told and not quietly passed over. The same names as Manifest and what hangs on it in api.d.ts: test/fields.test.mjs compares the two.
 // tower, controls and a mouth's gate have rules of their own (tower/format.js, controls.mjs, gate.mjs).
 const RGBS = ['cool', 'warm', 'sun', 'sky', 'haze', 'exp', 'time'], SOUND = ['water', 'town', 'embers', 'hum', 'cicada', 'wind', 'surf', 'gulls'];
+import { couchRules } from '../front/couch.js';
 import { viewRules } from './view.mjs';
 export const FIELDS = {
   '': ['id', 'name', 'maker', 'plate', 'canvas', 'controls', 'from', 'to', 'wide', 'load', 'screen', 'site', 'colour', 'tower', 'plot', 'style', 'state', 'test', 'kind', 'camera', 'picture', 'body', 'still', 'kit', 'mouths', 'seconds', 'air', 'size', 'hud', 'further', 'hall', 'way', 'line', 'memory', 'skill', 'keepsakes', 'reads', 'reports', 'players', 'servers', 'licence', 'source'],
+  couch: ['mode', 'minPlayers', 'cards', 'design'],
   players: ['room', 'share', 'turns'],
   hud: ['pieces', 'except', 'map'], way: ['file', 'scenes', 'word', 'marks'], screen: ['at', 'turn', 'size'], plot: ['key', 'avenue', 'no', 'at', 'yaw', 'height', 'limit'],
   hall: ['arch', 'wood', 'bronze', 'stone', 'flame', 'room', 'stem', 'green', 'leaves', 'sky', 'light', 'sound', 'floor', 'roofs', 'cloth', 'shutter'], 'hall.floor': ['half', 'shade', 'tracks', 'worn', 'litter', 'mosaic', 'drains', 'litterColours', 'mosaicColours'], 'hall.light': RGBS, 'hall.sound': SOUND,
   style: ['ground', 'stone', 'top', 'lamp', 'plants', 'time', 'round', 'tall', 'sound', 'light', 'build', 'turn', 'look'], 'style.sound': SOUND, // light, build, turn, look: a full style, as our own places have it
   mouths: ['id', 'side', 'kind', 'x', 'y', 'z', 'yaw', 'width', 'free', 'gate'] };
-FIELDS[''].push('view', 'front', 'resumePosition', 'renderer'); // 2D and 3D games: view.mjs. What is in "front" has rules of its own, front/format.js
+FIELDS[''].push('view', 'front', 'couch', 'resumePosition', 'renderer'); // 2D and 3D games: view.mjs. What is in "front" has rules of its own, front/format.js
 export const LISTED = ['lot', 'arcadeKey', 'here', 'build', 'stamp', 'road', 'place', 'closes', 'say', 'start', 'built']; // the register adds these; in game.json nobody reads them
 export const PLANNED = ['screen', 'picture', 'body', 'still', 'servers']; // [next] or [proposed] in api.d.ts. kit, kind, memory and source are too, but the guide asks for them already
 /** The word somebody may have meant, or ''. Counts letters that are missing, too many, other ones or swapped. */
@@ -118,6 +120,7 @@ export function fieldRules(g) {
     bad.push('"renderer" must be "webgl2" or "webgpu"');
   if (g.resumePosition !== undefined && (g.view === '2d' || typeof g.resumePosition !== 'boolean'))
     bad.push('"resumePosition" must be true or false and only applies to 3D games');
+  bad.push(...couchRules(g));
   const p = g.players, limit = g.view === '2d' || p?.turns ? 8 : 100;
   if (p !== undefined && p !== 'single') {
     if (!obj(p)) bad.push('"players" must be "single" or an object');

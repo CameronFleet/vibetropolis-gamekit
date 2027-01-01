@@ -97,6 +97,12 @@ export function shape(front, lot) {
     if(!controls && machine==='shooter'){
       box(x-.025,x+.025,.97,1.045,.26,.31,trim,metal);
       box(x-.04,x+.04,1.04,1.09,.15,.39,accent,glow);
+    }else if(!controls && machine==='couch'){
+      for(const i of [-1,1]){
+        const n=x+i*.055;
+        box(n-.043,n+.043,.97,1.015,.16,.28,trim,metal);
+        box(n-.043,n+.043,1.015,1.068,.16,.195,accent,glow);
+      }
     }else if(!controls && machine==='console'){
       box(x-.1,x+.1,.97,1.01,.18,.29,trim,metal);
     }else if(!controls && machine==='tabletop'){
