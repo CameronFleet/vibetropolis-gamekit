@@ -45,7 +45,7 @@ All of `front` is optional. Without it you get one of five looks, always the sam
 
 | Field | |
 |---|---|
-| `machine` | Choose `classic` for sticks and buttons, `shooter` for twin blasters, `tabletop` for a game table, `console` for a TV and controllers, or `couch` for a four-seat [Couch Club](#couch-consoles) console. Controls in the game still follow your adapter. |
+| `machine` | Choose `classic` for sticks and buttons, `shooter` for twin blasters, `tabletop` for a game table, `console` for a TV and controllers, or `couch` for a four-seat [Party Games](#couch-consoles) console. Controls in the game still follow your adapter. |
 | `colours` | Body, edging, accent: two or three of `"#rrggbb"` |
 | `light` | The neon, `"#rrggbb"`, bright. Default: `colour` |
 | `material` | Shell material: `tile`, `brick`, `timber`, `metal` |
@@ -105,7 +105,7 @@ Keep the usual 2D build, seam, adapter, licence and review materials. Use `"mult
 }
 ```
 
-`couch.design` is optional. Each mode has a default look. The [Couch Club design prompts](couch-prompt.md) show how the four house games pair a TV with a sofa. Mix any of these shapes and colours in your own game.
+`couch.design` is optional. Each mode has a default look. The [Party Games design prompts](couch-prompt.md) show how the four house games pair a TV with a sofa. Mix any of these shapes and colours in your own game.
 
 | Field | Choices |
 | --- | --- |
@@ -127,7 +127,9 @@ Choose `minPlayers` from the minimum through 4. For the first four modes include
 
 ### Custom rounds
 
-The host starts the reviewed 2D build inside the normal isolated player. Support standalone play for review and practice. Listen for the `couch` event during setup. The first state arrives after `enter()` completes. Each new `verse.couch` snapshot contains the current `seat` (0–3, or −1 for a spectator), occupied seats in `players`, the `round` number, `remaining` milliseconds at delivery and each seat’s latest public `inputs`. A round lasts up to three minutes. The host can finish it earlier. When your entire game ends, the client whose seat equals `verse.couch.host` can call `verse.couch.finish([winningSeat])` once with the winning seats. The host checks the seats and shows the victory animation. This does not grant currency or rewards.
+The host starts the reviewed 2D build inside the normal isolated player. Support standalone play for review and practice. Listen for the `couch` event during setup. The first state arrives after `enter()` completes. Each new `verse.couch` snapshot contains the current `seat` (0–3, or −1 for a spectator), the round’s original seats in `players`, the `round` number, `remaining` milliseconds at delivery and each seat’s latest public `inputs`. A round lasts up to three minutes of play.
+
+If a player stands up or disconnects, the host freezes the clock and sends `paused: true`. Stop your local timers and animations while paused. The host ignores inputs and results until all players return to their seats. The next snapshot carries the remaining time and inputs. An empty couch resets the game. The host can finish it earlier. When your entire game ends, the client whose seat equals `verse.couch.host` can call `verse.couch.finish([winningSeat])` once with the winning seats. The host checks the seats and shows the victory animation. This does not grant currency or rewards.
 
 ```js
 let state

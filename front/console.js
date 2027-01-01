@@ -83,7 +83,7 @@ export function marquee(ctx,{bezel,shell,trim,accent},name,id=1,seats=[],locked=
     ctx.fillStyle=col;
     ctx.fillText(s,512,y,886);
   };
-  label('COUCH CLUB   /   '+String(id).padStart(2,'0'),blot?145:112,35,mid);
+  label('PARTY GAMES   /   '+String(id).padStart(2,'0'),blot?145:112,35,mid);
   ctx.save();
   ctx.translate(512,blot?286:271);
   if(paper||blot)ctx.rotate(-.05);
