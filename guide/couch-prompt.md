@@ -1,4 +1,4 @@
-# Couch Club design prompts
+# Party Games design prompts
 
 Give your agent the path to your game's `game.json` and one of the prompts below. Start with a [four-seat couch manifest](flat-game.md#couch-consoles). Each JSON line is a value for `couch.design`. The four house games use these pairs by default. You can mix the shapes across modes and omit colour overrides to keep your mode's palette.
 

@@ -537,7 +537,7 @@ export interface Reach {
 export interface Verse {
   /** [works] Custom console rounds. Replaced on each window 'couch' event. */
   readonly couch?: { seat: number; host: number; players: number[]; round: number; inputs: Partial<Record<number, number[]>>;
-    remaining: number; send(value: number[]): void; finish(winners: number[]): void };
+    remaining: number; paused?: boolean; send(value: number[]): void; finish(winners: number[]): void };
   // lifecycle
   /** [works] Once, when the first picture can be drawn and anchor() can answer. */
   join(game: Game): void;

@@ -1,6 +1,6 @@
 # Cabinet design prompt
 
-If `front.machine` is `couch`, use the [Couch Club prompts](couch-prompt.md) for the upstairs TV and sofa. The prompt below covers the ground-floor cabinet.
+If `front.machine` is `couch`, use the [Party Games prompts](couch-prompt.md) for the upstairs TV and sofa. The prompt below covers the ground-floor cabinet.
 
 Give the agent the game name and the manifest files it owns, then use the following prompt.
 

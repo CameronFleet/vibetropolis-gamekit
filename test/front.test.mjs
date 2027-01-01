@@ -109,7 +109,7 @@ test('couch games opt in, decorate both parts and keep decks bounded', async () 
   assert.ok(bad({...g,players:{room:8},couch:valid}).length);
 });
 
-test('each Couch Club set fits a bay and supports four seated avatars', async () => {
+test('each Party Games set fits a bay and supports four seated avatars', async () => {
   const { THREE: T } = await import('../tools/three.mjs');
   const { consoleDesign, seatX, CAPACITY } = await import('../front/couch.js');
   const { consoleGeometry } = await import('../front/console.js');
