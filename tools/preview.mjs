@@ -13,6 +13,7 @@ import { licenceRules } from './rules.mjs';
 import { wayIn, lots, wished } from './register.mjs';
 import { givePlot } from '../tower/plots.js';
 import { towerOf } from '../tower/format.js';
+import { consoleDesign } from '../front/couch.js';
 import { frontOf } from '../front/format.js';
 import { addressOf } from '../tower/words.js';
 
@@ -74,7 +75,8 @@ export async function preview(id, folder, root = process.cwd()) {
   const start = out => [plot.at[0] + out*Math.sin(plot.yaw), plot.at[1] + out*Math.cos(plot.yaw), plot.yaw + Math.PI];
   const at = start(flat ? 13 : 36);
   const design = flat ? frontOf(game) : towerOf(game);
-  const data = { avatarName: seam.avatar?.name, presentation:d.presentation, at, fitting: start(36), design, game, choices, issues, warnings, licences: request.licences, scan, sources,
+  const sofa=game.couch && {paint:consoleDesign(game.couch.mode, game.couch.design)};
+  const data = { sofa, avatarName: seam.avatar?.name, presentation:d.presentation, at, fitting: start(36), design, game, choices, issues, warnings, licences: request.licences, scan, sources,
     patch: seam.patch, seam: seam.seam, start: seam.start, address: addressOf(plot), built: place.built, revision };
   const local = { hostname: '127.0.0.1', port: 0 };
   const deny = () => new Response('Unavailable', { status: 403 });
@@ -119,6 +121,9 @@ export async function preview(id, folder, root = process.cwd()) {
     if (p === '/avatar.png' && portrait) return serve(new Blob([portrait],{type:'image/png'}),policy);
     if (p === '/review') return serve(new Blob([JSON.stringify({ ...data, street: street.url.origin, sandbox:isolated?.url })], { type:'application/json' }), policy);
     if (p === '/board.mjs'||p === '/listing.mjs') return serve(Bun.file(path.join(kit,'tools',p),{type:'text/javascript'}),policy);
+    if (sofa && ["/front/couch.js","/front/console.js","/front/sofa.js","/front/bezels.js","/front/sculpt.js",
+      "/example/coinfield/three.module.js","/example/coinfield/three.core.js"].includes(p))
+      return serve(Bun.file(path.join(kit,p),{type:"text/javascript"}),policy);
     if (p === '/display.woff2') return serve(assets.get(p), policy);
     if (!['/','/preview.js','/sandbox.js','/preview.css'].includes(p)) return deny();
     return serve(Bun.file(path.join(kit, 'preview', p === '/' ? 'index.html' : p)), policy);

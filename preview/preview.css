@@ -77,3 +77,7 @@ dialog::backdrop{background:#06080ecc}
  #rack button{font-size:12px;padding:9px}
  .title{display:block}
 }
+.couch-preview canvas{display:block;width:100%;height:auto;cursor:grab;touch-action:pan-y}
+.couch-preview canvas:active{cursor:grabbing}
+.couch-views{display:flex;align-items:center;gap:12px}
+.couch-views input{min-width:0;flex:1;accent-color:var(--accent)}

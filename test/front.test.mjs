@@ -39,7 +39,7 @@ test('each machine has its own controls and fits the same permanent lot', () => 
   const lot = { width: 7.75, depth: 8 };
   const variants = MACHINES.map(machine => {
     const front = { machine, screen: 'square' };
-    assert.deepEqual(bad({ ...least, front }), []);
+    assert.deepEqual(bad({ ...least, front, ...(machine==='couch'?{players:{room:4},couch:{mode:'custom',minPlayers:2}}:{}) }), []);
     const s = shape(frontOf({ ...least, front }), lot);
     assert.ok(s.tris < TRIS && s.high <= LOT.high);
     return s;
@@ -86,6 +86,46 @@ test('illustrated cabinets keep a live screen clear and reject malformed panels'
       const [x,y,z]=S.position.slice(i,i+3);
       assert.ok(Math.abs(x)<=width/2 && Math.abs(z)<=.42 && y>=0);
       assert.ok(z<=q.z || Math.abs(x)>=q.w/2 || Math.abs(y-q.y)>=q.h/2);
+    }
+  }
+});
+test('couch games opt in, decorate both parts and keep decks bounded', async () => {
+  const { BEZELS, SOFAS, consoleDesign } = await import('../front/couch.js');
+  const g = { ...least, players:{ room:4 }, front:{ machine:'couch' } };
+  const valid = { mode:'draw', minPlayers:2, cards:['moon','raccoon'] };
+  const errors = couch => bad({ ...g, couch });
+  for (const bezel of BEZELS) for (const sofa of SOFAS) {
+    const design = { bezel, sofa, fabric:'#8855cc', accent:'#fffabc' };
+    assert.deepEqual(errors({ ...valid, design }), []);
+    assert.equal(consoleDesign('draw', design).sofa, sofa);
+  }
+  for (const design of [null, {bezel:'hologram'}, {sofa:7}, {accent:'red'}, {script:'foo'}])
+    assert.ok(errors({ ...valid, design }).length);
+  for (const couch of [undefined, {...valid,minPlayers:8}, {...valid,mode:'bluff'},
+      {...valid,mode:'custom'}, {...valid,cards:['a', '<tag>']}, {...valid,cards:Array(65).fill('a')}])
+    assert.ok(errors(couch).length);
+  assert.deepEqual(errors({mode:'dial',minPlayers:2,cards:[['Hot','Cold'],['Short','Tall']]}),[]);
+  assert.deepEqual(errors({mode:'estimate',minPlayers:3,cards:[['One plus one?',2],['Two plus two?',4]]}),[]);
+  assert.ok(bad({...g,players:{room:8},couch:valid}).length);
+});
+
+test('each Couch Club set fits a bay and supports four seated avatars', async () => {
+  const { THREE: T } = await import('../tools/three.mjs');
+  const { consoleDesign, seatX, CAPACITY } = await import('../front/couch.js');
+  const { consoleGeometry } = await import('../front/console.js');
+  assert.equal(CAPACITY, 4);
+  for (const mode of ['draw', 'bluff', 'dial', 'estimate']) {
+    const g = consoleGeometry(T, consoleDesign(mode));
+    for (const attr of Object.values(g.attributes)) assert.ok(attr.array.every(Number.isFinite), mode);
+    assert.ok((g.index?.count ?? g.attributes.position.count) / 3 < 45000, mode);
+    g.computeBoundingBox();
+    const { min, max } = g.boundingBox;
+    assert.ok(min.x >= -3.2 && max.x <= 3.2 && min.z >= -1.8 && max.z <= 1.8 && min.y >= 0 && max.y <= 4.85, mode);
+    const mesh = new T.Mesh(g);
+    for (let i = 0; i < CAPACITY; i++) {
+      const ray = new T.Raycaster(new T.Vector3(seatX(i), 2, .91), new T.Vector3(0, -1, 0));
+      const height = ray.intersectObject(mesh)[0]?.point.y;
+      assert.ok(height >= .53 && height <= .65, mode + ' seat ' + i + ' height ' + height);
     }
   }
 });

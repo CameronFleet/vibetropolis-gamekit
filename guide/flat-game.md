@@ -45,7 +45,7 @@ All of `front` is optional. Without it you get one of five looks, always the sam
 
 | Field | |
 |---|---|
-| `machine` | Choose `classic` for sticks and buttons, `shooter` for twin blasters, `tabletop` for a game table or `console` for a TV and controllers. Controls in the game still follow your adapter. |
+| `machine` | Choose `classic` for sticks and buttons, `shooter` for twin blasters, `tabletop` for a game table, `console` for a TV and controllers, or `couch` for a four-seat [Couch Club](#couch-consoles) console. Controls in the game still follow your adapter. |
 | `colours` | Body, edging, accent: two or three of `"#rrggbb"` |
 | `light` | The neon, `"#rrggbb"`, bright. Default: `colour` |
 | `material` | Shell material: `tile`, `brick`, `timber`, `metal` |
@@ -73,3 +73,73 @@ Follow [the maker preview](preview.md). Record decisions, show the local cabinet
 ## Where it stands
 
 In the city your game gets a lot in the arcade, "Arcade 1" and on, at the head of Main Thread St. The city gives it, you can't choose, and it never changes. That is also why a game can't turn from `"2d"` into `"3d"` later: hand it in under another id. The practice street has no arcade: it puts the fronts side by side on a free plot.
+
+## Couch consoles
+
+A couch is a four-seat arcade machine. On floor 4 of Vibe-O-Rama, the first person to sit selects the game. Players join by sitting on the same sofa. Anyone arriving during a round can watch and take an empty seat between rounds. The ground-floor cabinet leads to the club.
+
+Keep the usual 2D build, seam, adapter, licence and review materials. Use `"multiplayer": {"mode":"match","maxPlayers":4}` in the listing. Here is a `game.json` example for a drawing deck.
+
+```json
+{
+  "id": "midnight-snacks",
+  "name": "Midnight Snacks",
+  "maker": "Example",
+  "view": "2d",
+  "skill": "intelligence",
+  "front": { "machine": "couch", "word": "SNACKS" },
+  "players": { "room": 4 },
+  "couch": {
+    "mode": "draw",
+    "minPlayers": 2,
+    "cards": ["pretzel", "apple pie", "ice cream sandwich", "pickle"],
+    "design": {
+      "bezel": "marquee",
+      "sofa": "wave",
+      "shell": "#392059",
+      "trim": "#ffdc74",
+      "fabric": "#305ca2",
+      "accent": "#8de4bc"
+    }
+  }
+}
+```
+
+`couch.design` is optional. Each mode has a default look. The [Couch Club design prompts](couch-prompt.md) show how the four house games pair a TV with a sofa. Mix any of these shapes and colours in your own game.
+
+| Field | Choices |
+| --- | --- |
+| `bezel` | `sketchbook`, `inkblot`, `tuner`, `stadium`, `pencil`, `marquee`, `radio`, `scoreboard` |
+| `sofa` | `paintbox`, `tentacles`, `spectrum`, `dugout`, `piped`, `tufted`, `wave`, `racing` |
+| `shell`, `trim`, `fabric`, `accent` | Six-digit hex colours such as `#ffdc74` for the TV case, illuminated trim, upholstery and accents |
+
+The host changes both models and the close-up TV when the group switches games. All designs have the same clearance and four seats.
+
+| Mode | Minimum | Each entry in `cards` |
+| --- | --- | --- |
+| `draw` | 2 | A word or phrase of up to 40 characters for one artist |
+| `bluff` | 3 | A phrase of up to 40 characters, hidden from one artist |
+| `dial` | 2 | Two opposite labels such as `["Quiet","Loud"]`, up to 30 characters each |
+| `estimate` | 2 | A question of up to 120 characters and a number such as `["Sides of a square?",4]`, within ±1 billion |
+| `custom` | 2 | Omit `cards`. Your isolated game supplies its own rules and screen. |
+
+Choose `minPlayers` from the minimum through 4. For the first four modes include 2–64 plain-text cards. The host runs the rounds, draws from the deck, scores and sends each player their own view. Published deck contents are public. Only the current draw, role and submissions are private until reveal. First to three points wins. Players who reach three together share the win. The host can start a fresh match with Play again. Only a match win triggers a seated cheer.
+
+### Custom rounds
+
+The host starts the reviewed 2D build inside the normal isolated player. Support standalone play for review and practice. Listen for the `couch` event during setup. The first state arrives after `enter()` completes. Each new `verse.couch` snapshot contains the current `seat` (0–3, or −1 for a spectator), occupied seats in `players`, the `round` number, `remaining` milliseconds at delivery and each seat’s latest public `inputs`. A round lasts up to three minutes. The host can finish it earlier. When your entire game ends, the client whose seat equals `verse.couch.host` can call `verse.couch.finish([winningSeat])` once with the winning seats. The host checks the seats and shows the victory animation. This does not grant currency or rewards.
+
+```js
+let state
+window.addEventListener('couch', () => {
+  state = window.verse.couch
+  renderScores(state.players.map(i => state.inputs[i]?.[0] ?? 0))
+})
+function onTap() {
+  if (!state || state.seat < 0) return
+  const taps = state.inputs[state.seat]?.[0] ?? 0
+  state.send([taps + 1])
+}
+```
+
+`verse.couch.send(values)` replaces your own seat’s input with up to 64 safe integers. Send at most ten updates per second. Use snapshots that tolerate skipped intermediate inputs. Every observer sees them, so keep secrets and personal data out. The street runs no creator JavaScript on its server. Use `verse.load()`, `verse.save()` and `checkpoint()` for durable progress.

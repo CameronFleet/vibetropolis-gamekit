@@ -4,6 +4,7 @@ All of it, apart from what only the street and `frame.js` say to each other (mar
 
 | Member | | |
 |---|---|---|
+| `couch` | Works | [Custom rounds](flat-game.md#custom-rounds) expose public seat inputs inside an isolated console. |
 | `room` | Works | Nearby people and optional co-op state while playing on a connected street. See below |
 | `join(game)` | Works | Once, when the first picture can be drawn and `anchor` can answer |
 | `progress(done)` | Works | How far loading is, 0 to 1, never falling. `join` makes it 1. The hall grows with it. `guide/loading.md` |

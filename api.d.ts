@@ -383,6 +383,11 @@ export interface Manifest {
   servers?: string[];
   /** [works] 3D defaults to solo. A hosted shared-world listing enables nearby visitors without a fixed room size. 2D defaults to eight places. Share enables a small numeric state for co-op games. */
   players?: 'single' | { room?: number; share?: boolean; turns?: boolean };
+  /** [works] Four-seat arcade console. See guide/flat-game.md for the deck formats. */
+  couch?: { mode: 'draw' | 'bluff' | 'dial' | 'estimate' | 'custom'; minPlayers: number; cards?: (string | [string, string | number])[];
+    design?: { bezel?: 'pencil' | 'marquee' | 'radio' | 'scoreboard' | 'sketchbook' | 'inkblot' | 'tuner' | 'stadium'; sofa?: 'piped' | 'tufted' | 'wave' | 'racing' | 'paintbox' | 'tentacles' | 'spectrum' | 'dugout';
+      shell?: string; trim?: string; fabric?: string; accent?: string };
+  };
   /** [works] Licence of the code and of the art, shown in the street's credits. */
   licence?: string;
   /** [next] Where the code came from. */
@@ -422,7 +427,7 @@ export interface CabinetBoot {
 export interface Front {
   /** Indexed loading scene. See guide/cabinet-loading.md. */ boot?: CabinetBoot;
   /** Illustrated panels and shaped topper. See guide/cabinet-prompt.md. */ art?: CabinetArt;
-  /** Physical controls and housing in the arcade. */ machine?: 'classic' | 'shooter' | 'tabletop' | 'console';
+  /** Physical controls and housing in the arcade. */ machine?: 'classic' | 'shooter' | 'tabletop' | 'console' | 'couch';
   /** Wall, trim, cloth: 2 or 3 of '#rrggbb'. */ colours?: string[];
   /** The neon, '#rrggbb', bright. Default: `colour` of game.json. */ light?: string;
   material?: 'tile' | 'brick' | 'timber' | 'metal';
@@ -530,6 +535,9 @@ export interface Reach {
 
 /** window.verse, there before any code of the game runs. */
 export interface Verse {
+  /** [works] Custom console rounds. Replaced on each window 'couch' event. */
+  readonly couch?: { seat: number; host: number; players: number[]; round: number; inputs: Partial<Record<number, number[]>>;
+    remaining: number; send(value: number[]): void; finish(winners: number[]): void };
   // lifecycle
   /** [works] Once, when the first picture can be drawn and anchor() can answer. */
   join(game: Game): void;

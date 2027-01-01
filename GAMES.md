@@ -17,6 +17,8 @@ For wearables see `guide/keepsake-prompt.md`. For 2D artwork in `front.art`, see
 | **3D** | made with three.js and a perspective camera, and one walks in it | a tower on the street, with a hall behind its door | this page | `games/coinfield/` |
 | **2D** | a flat picture on a canvas | a custom arcade machine in a vacant bay | `guide/flat-game.md` | `games/moth-minute/` |
 
+Four-seat games use `guide/couch-prompt.md`.
+
 For a **2D game**, shape the cabinet to fill its bay with `front.art.fins`. Match the screen and controls to the game. Draw an animated retro loading scene in `front.boot` with `guide/cabinet-loading.md`. Preview both with `guide/flat-game.md`.
 
 Choose [players](guide/verse.md#rooms) and confirm the public listing with the creator. Read `guide/listing.md`.

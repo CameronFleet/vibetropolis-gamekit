@@ -49,6 +49,64 @@ line(general,'Players', typeof g.players === 'object' ? JSON.stringify(g.players
 if (choices.Game) add(general,'p',choices.Game);
 for (const c of controls) line(general,c.does,[Array.isArray(c.keys) ? c.keys.join(' ') : c.keys,c.touch].filter(Boolean).join('  ·  '));
 if (!controls.some(c => c.touch)) warn(general,'No touch controls listed.');
+async function turntable(panel,paint) {
+  const [T,{consoleGeometry,screen,marquee},{couchMaterial}]=await Promise.all([
+    import('/example/coinfield/three.module.js'),import('/front/console.js'),import('/front/sculpt.js')
+  ]);
+  const canvas=add(panel,'canvas');
+  canvas.setAttribute('aria-label',g.name+' TV and four-seat sofa');
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setSize(900,744,false);
+  const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,900/744,.1,30);
+  const {tv,ctx}=screen(T);
+  marquee(ctx,paint,g.name);
+  const geo=consoleGeometry(T,paint);
+  scene.add(new T.Mesh(geo,couchMaterial(T)),tv);
+  const controls=add(panel,'div');
+  controls.className='couch-views';
+  const angle=add(controls,'input');
+  angle.setAttribute('aria-label','Rotate couch console');
+  Object.assign(angle,{type:'range',min:-80,max:80,value:23});
+  const focus=add(controls,'button','Sofa detail');
+  let close=false;
+  function render(){
+    const t=angle.valueAsNumber*Math.PI/180, r=close?7.55:10.2, z=close?1:0;
+    tv.visible=!close;
+    geo.setDrawRange(close?geo.userData.sofaStart:0,Infinity);
+    cam.position.set(r*Math.sin(t),close?3.63:4.85,z+r*Math.cos(t));
+    cam.lookAt(0,close?.72:1.89,z);
+    renderer.render(scene,cam);
+  }
+  focus.onclick=()=>{
+    close=!close;
+    angle.min=close?-180:-80;
+    angle.max=close?180:80;
+    angle.value=close?155:23;
+    focus.textContent=close?'Full console':'Sofa detail';
+    render();
+  };
+  angle.oninput=render;
+  canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove=e=>{
+    if(canvas.hasPointerCapture(e.pointerId)){
+      angle.value=angle.valueAsNumber-e.movementX*(angle.max-angle.min)/canvas.clientWidth;
+      render();
+    }
+  };
+  render();
+}
+let couchPanel;
+if (d.sofa) {
+  const {paint}=d.sofa;
+  const panel=group('Couch console');
+  couchPanel=panel;
+  line(panel,'Seats',g.couch.minPlayers+'–4');
+  line(panel,'TV and sofa',paint.bezel+' / '+paint.sofa);
+  const view=add(panel,"div");
+  view.className="couch-preview";
+  turntable(view,paint).catch(()=>warn(view,"3D preview unavailable. Check WebGL and reload."));
+  source(panel,'Colours and shapes',paint);
+}
 const exterior = group(building + ' design');
 const spec = d.design;
 line(exterior, flat ? spec?.machine || 'Default machine' : spec?.shape || 'Default tower',
@@ -132,7 +190,7 @@ function clothes() {
 const isolated = group('Sandbox diagnostics');
 add(isolated,'p','Direct play uses an isolated frame. Try the controls and menus, then reopen to check saved progress. Refresh this page to clear the temporary save.');
 const sandbox = sandboxHost(isolated, $('#loading'), $('#hint'));
-const tabs = [['tower',building,exterior],['seam','Seam',seam],['game','Game',general],['sandbox','Sandbox',isolated],['fit','Keepsakes',rack]];
+const tabs = [['tower',building,couchPanel||exterior],['seam','Seam',seam],['game','Game',general],['sandbox','Sandbox',isolated],['fit','Keepsakes',rack]];
 function view(next,row) {
   show(row);
   const resume = mode === 'seam' && next === 'game' && state === 'threshold';
@@ -203,7 +261,7 @@ if (blocked) {
     btn.dataset.mode = key;
     btn.onclick = () => view(key,row);
   }
-  view('tower',exterior);
+  view('tower',couchPanel||exterior);
 }
 $('#scope').textContent = g.name+' by '+g.maker+' · '+g.id+' · '+d.revision.slice(0,12);
 const summary = $('#summary');

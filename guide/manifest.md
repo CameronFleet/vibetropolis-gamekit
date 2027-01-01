@@ -31,6 +31,7 @@ All fields. "Ours" means: the city gives it, leave it out.
 | `reports` | Works | Passport claims and their limits. See `guide/passport.md` |
 | `reads` | Works | Up to 64 other game ids whose claims your game may read |
 | `players` | Works | 3D defaults to solo. Choose `{}` with a [shared-world listing](listing.md) for nearby 3D visitors. 2D defaults to 8 places. Use `"single"` to play alone or `{ "room": 4, "share": true }` for a small co-op room. Use `{ "turns": true, "room": 2 }` for signed-in turn matches. Room size is 2 to 100 in 3D, 2 to 8 in 2D or with turns. See `guide/verse.md` |
+| `couch` | Works | [Couch consoles](flat-game.md#couch-consoles) support up to four players, public inputs, private party decks and custom furniture. |
 | `front` | Works | Only with `"view": "2d"`: custom arcade cabinet, including `machine`, colours, trim and screen shape. `guide/flat-game.md` |
 | `camera` | Works | `lens` or `plane`. It follows from `view`: leave it out |
 | `licence` | Works | Licences of code and art. Shown in the credits |

@@ -6,7 +6,7 @@ import fs from 'node:fs'; import { lex } from './review.mjs';
 export const STREET = ['mouth', 'me', 'stats', 'lean', 'chose', 'save', 'load'];
 export const THERE = ['kit', 'room', 'join', 'progress', 'due', 'turn', 'slice', 'mode', 'reload', 'leave', 'fail', 'lens', 'unlens', 'skipped', 'unseen', 'full', 'late', 'errors', 'steps', ...STREET];
 // what comes later, and what to do about it
-const ENTER = 'comes with enter(): use it there', LATER = { view: 'is null until the street looks in: ask at every picture', jumped: ENTER, hold: ENTER, ...Object.fromEntries(['home', 'ways', 'moved', 'gate', 'body', 'sprites', 'portrait'].map(k => [k, 'is planned and not there yet: call or read it with ?.'])) };
+const ENTER = 'comes with enter(): use it there', LATER = { couch: 'comes with the first couch event', view: 'is null until the street looks in: ask at every picture', jumped: ENTER, hold: ENTER, ...Object.fromEntries(['home', 'ways', 'moved', 'gate', 'body', 'sprites', 'portrait'].map(k => [k, 'is planned and not there yet: call or read it with ?.'])) };
 // a name that is in neither list is one the game itself has put there (verse.inside)
 export const LATE = Object.keys(LATER);
 export function early(src) {
